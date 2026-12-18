@@ -221,4 +221,999 @@
     .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
     .section-lbl { font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 12px; c
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
+    .field input[type="password"] { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 11px; font-size: 14.5px; outline: none; }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .picker-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--surface); border: 1px solid var(--border); padding: 4px 9px 4px 5px; border-radius: 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+    .picker-chip input[type="color"] { width: 20px; height: 20px; border: 0; padding: 0; background: transparent; cursor: pointer; }
+    .theme-preview { display: flex; flex-direction: column; gap: 6px; padding: 11px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
+    .prev-b { max-width: 82%; padding: var(--bubble-pad-y) var(--bubble-pad-x); border-radius: 13px; font-size: var(--font-msg); }
+    .prev-b.in { align-self: flex-start; border-bottom-left-radius: 4px; }
+    .prev-b.out { align-self: flex-end; border-bottom-right-radius: 4px; }
+
+    .lightbox, .once-viewer, .live-cam-modal { position: fixed; inset: 0; background: rgba(7, 13, 18, 0.98); display: none; flex-direction: column; z-index: 120; }
+    .lightbox.open, .once-viewer.open, .live-cam-modal.open { display: flex; }
+    .lightbox-top, .once-viewer-top, .live-cam-top { display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .lightbox-stage, .once-viewer-stage, .live-cam-stage { position: relative; flex: 1; display: grid; place-items: center; padding: 10px; overflow: hidden; }
+    .lightbox-stage img, .lightbox-stage video, .once-viewer-stage img, .once-viewer-stage video, .live-cam-stage video { max-width: 100%; max-height: 76dvh; border-radius: 12px; object-fit: contain; background: #000; }
+    .live-cam-foot { padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 12px; }
+
+    .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px; border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn.green { background: linear-gradient(135deg, var(--accent), var(--neon)); border-color: transparent; color: #051015; font-weight: 700; }
+    .btn.danger { border-color: rgba(255, 92, 119, 0.45); color: #ff8fa3; }
+    .toast { position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(14px); background: var(--surface-3); border: 1px solid var(--border-strong); color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 130; max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden-file { position: fixed; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="conv-top">
+      <div class="conv-user">
+        <div class="avatar-wrap" id="adminAvatarWrap">
+          <div class="avatar" id="adminAvatarBox">🕶️</div>
+          <span class="status-dot offline" id="adminDot"></span>
+        </div>
+        <div style="min-width:0">
+          <div class="conv-name" id="roomTitle">Kova Chat</div>
+          <div class="conv-sub" id="roomSub">Conectando...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" title="Ajustes del chat">🎨</button>
+        <button class="icon-btn" id="searchToggleBtn" title="Buscar">🔍</button>
+        <button class="icon-btn" id="menuBtn" title="Más">⋮</button>
+      </div>
+    </header>
+
+    <div class="chat-search-bar" id="chatSearchBar">
+      <input id="chatSearchInput" type="text" placeholder="Buscar mensaje..." />
+      <button class="btn" id="prevHitBtn">↑</button>
+      <button class="btn" id="nextHitBtn">↓</button>
+      <button class="icon-btn" id="closeChatSearchBtn">✕</button>
+    </div>
+
+    <div class="messages-wrap">
+      <div class="wallpaper-layer" id="wallpaperLayer"></div>
+      <div class="messages" id="messages"></div>
+      <button type="button" class="scroll-down-btn" id="scrollDownBtn" title="Ir al último mensaje">
+        <span>⌄</span>
+        <span class="scroll-down-badge" id="scrollDownBadge">0</span>
+      </button>
+    </div>
+
+    <div class="reply-banner" id="replyBanner">
+      <div style="min-width:0">
+        <strong id="replyAuthor">Respondiendo</strong>
+        <div id="replyText" style="color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      </div>
+      <button class="icon-btn" id="cancelReplyBtn">✕</button>
+    </div>
+
+    <div class="media-stage" id="mediaStage">
+      <div class="stage-thumbs" id="stageThumbs"></div>
+      <button type="button" class="once-toggle" id="onceToggleBtn">① Vista única</button>
+      <button type="button" class="icon-btn" id="clearStageBtn" title="Quitar">✕</button>
+    </div>
+
+    <div class="emoji-drawer" id="emojiDrawer">
+      <div class="emoji-tabs" id="emojiTabs"></div>
+      <div class="emoji-grid" id="emojiGrid"></div>
+      <div class="sticker-grid" id="stickerGrid" style="display:none"></div>
+    </div>
+
+    <div class="attach-pop" id="attachPop">
+      <button type="button" id="pickCameraBtn">📸 Tomar foto con cámara</button>
+      <button type="button" id="pickGalleryBtn">🖼️ Galería del teléfono</button>
+      <button type="button" id="pickStickerPopBtn">✨ Enviar sticker</button>
+      <button type="button" id="pickDocBtn">📎 Documento</button>
+    </div>
+
+    <form class="composer" id="composer">
+      <div class="pill-input">
+        <button type="button" class="icon-btn" id="emojiToggleBtn" title="Emojis y stickers">😊</button>
+        <input id="msgInput" type="text" placeholder="Mensaje" autocomplete="off" enterkeyhint="send" />
+        <button type="button" class="icon-btn" id="clipBtn" title="Adjuntar">📎</button>
+        <button type="button" class="icon-btn" id="camBtn" title="Cámara / Galería">📷</button>
+      </div>
+      <div class="rec-bar" id="recBar">
+        <span class="rec-dot"></span>
+        <span class="rec-time" id="recTime">0:00</span>
+        <canvas class="wave-canvas" id="waveCanvas" width="180" height="26"></canvas>
+        <button type="button" class="rec-cancel" id="recCancelBtn" title="Cancelar">✕</button>
+      </div>
+      <button type="button" class="circle-btn mic-btn" id="micBtn" title="Grabar audio">🎤</button>
+      <button type="submit" class="circle-btn send-btn" id="sendBtn" style="display:none" title="Enviar">➤</button>
+    </form>
+
+    <input type="file" id="fileCamera" class="hidden-file" accept="image/*" capture="environment" />
+    <input type="file" id="fileGallery" class="hidden-file" accept="image/*,video/*" multiple />
+    <input type="file" id="fileDoc" class="hidden-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" />
+  </div>
+
+  <div class="live-cam-modal" id="liveCamModal">
+    <div class="live-cam-top">
+      <span style="font-weight:700;font-size:14px">Cámara en vivo</span>
+      <button class="icon-btn" id="liveCamCloseBtn">✕</button>
+    </div>
+    <div class="live-cam-stage">
+      <video id="liveCamVideo" autoplay playsinline muted></video>
+    </div>
+    <div class="live-cam-foot">
+      <button type="button" class="btn" id="liveCamSwitchBtn">🔄 Girar</button>
+      <button type="button" class="btn green" id="liveCamSnapBtn">📸 Capturar foto</button>
+    </div>
+  </div>
+
+  <div class="react-popover" id="reactPopover"></div>
+
+  <div class="dropdown" id="menuDropdown">
+    <button class="drop-item" id="optTheme">🎨 Ajustes del chat</button>
+    <button class="drop-item" id="optSearch">🔍 Buscar mensaje</button>
+    <div class="drop-sep"></div>
+    <button class="drop-item" id="optSync">🔄 Sincronizar</button>
+  </div>
+
+  <div class="overlay" id="loginModal">
+    <div class="modal">
+      <div class="modal-head"><span>Acceso al chat</span></div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Contraseña</label>
+          <input id="loginPass" type="password" placeholder="Ingresa tu clave" autocomplete="current-password" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn green" id="loginSaveBtn">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="themeModal">
+    <div class="modal">
+      <div class="modal-head"><span>Ajustes del chat</span><button class="icon-btn" data-close="themeModal">✕</button></div>
+      <div class="modal-body">
+        <div class="theme-preview">
+          <div class="prev-b in" id="prevIn">Hola, ¿probamos el nuevo diseño?</div>
+          <div class="prev-b out" id="prevOut">Brutal, se ve limpio y moderno ✨</div>
+        </div>
+        <div class="section-card">
+          <div class="section-lbl">Letra y burbuja</div>
+          <div class="field"><label><span>Tamaño de letra</span><strong id="fontSizeVal">14.5px</strong></label><input type="range" id="fontSizeRange" min="13" max="22" step="0.5" value="14.5" /></div>
+          <div class="field"><label><span>Tamaño de burbuja</span><strong id="bubbleSizeVal">Normal</strong></label><input type="range" id="bubbleSizeRange" min="1" max="3" step="1" value="1" /></div>
+        </div>
+        <div class="field"><label>Mis burbujas</label><div class="color-row"><div id="outSwatches" class="color-row"></div><label class="picker-chip"><input type="color" id="outCustomPicker" /><span>Paleta</span></label></div></div>
+        <div class="field"><label>Burbujas del admin</label><div class="color-row"><div id="inSwatches" class="color-row"></div><label class="picker-chip"><input type="color" id="inCustomPicker" /><span>Paleta</span></label></div></div>
+        <div class="field"><label>Fondo del chat</label><input type="file" id="wallpaperInput" accept="image/*" /></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="clearWallpaperBtn">Quitar fondo</button>
+        <button class="btn green" data-close="themeModal">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="deleteModal">
+    <div class="modal">
+      <div class="modal-head"><span>Eliminar mensaje</span><button class="icon-btn" data-close="deleteModal">✕</button></div>
+      <div class="modal-body" style="gap:10px">
+        <button class="btn danger" id="delForMeBtn">Eliminar de mi chat</button>
+        <button class="btn" data-close="deleteModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="emojiPickerModal">
+    <div class="modal">
+      <div class="modal-head"><span>Elegir reacción</span><button class="icon-btn" data-close="emojiPickerModal">✕</button></div>
+      <div class="modal-body"><div class="emoji-tabs" id="modalEmojiTabs"></div><div class="emoji-grid" id="modalEmojiGrid"></div></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-top">
+      <span id="lightboxTitle" style="font-weight:700;font-size:14px">Vista ampliada</span>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" id="lbZoomBtn" title="Zoom">🔍</button>
+        <button class="icon-btn" id="lbCloseBtn" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage"></div>
+  </div>
+
+  <div class="once-viewer" id="onceViewer">
+    <div class="once-viewer-top">
+      <span id="onceTitle" style="font-weight:700;font-size:14px">① Vista única · Se eliminará al cerrar</span>
+      <button class="btn green" id="onceCloseBtn">Cerrar y quemar</button>
+    </div>
+    <div class="once-viewer-stage" id="onceStage"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SESSION_KEY = "kova_client_session_v1";
+    const BURNED_KEY = "kova_client_burned_once_v1";
+    const SEEN_MEDIA_KEY = "kova_client_seen_media_v1";
+    const DEFAULT_SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
+    const DEFAULT_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
+    const STORAGE_BUCKET = "kova-media";
+    const SPEED_STEPS = [1, 1.5, 2];
+    const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "🔥"];
+    const OUT_COLORS = ["#005c4b","#0b6e5f","#184a7c","#4c2f7a","#7a2352","#7c3818"];
+    const IN_COLORS = ["#16232d","#263238","#2e2639","#382630","#332b22","#1d312e"];
+    const STICKERS = [
+      { art: "😎", cap: "Fino" }, { art: "🚀", cap: "Volando" }, { art: "💅", cap: "Divas" },
+      { art: "🤯", cap: "Boom" }, { art: "🫶", cap: "Love" }, { art: "🫡", cap: "Copy" },
+      { art: "🎉", cap: "Party" }, { art: "⚡", cap: "Volt" }
+    ];
+    const EMOJI_CATS = [
+      { name: "Caritas", items: ["😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","😉","😊","😇","🥰","😍","🤩","😘","😋","😜","🤪","🤗","🤭","🤫","🤔","😎","🥳","🥺","😭","🤯","😡","😴"] },
+      { name: "Gestos", items: ["👋","👌","🤌","✌️","🤞","🤟","🤘","🤙","👍","👎","👏","🙌","🤝","🙏","✍️","💅","💪","👀","🫶"] },
+      { name: "Amor", items: ["❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💕","💖","💘","🔥","✨","⭐","🌟","🎉","🎊","🎶","🎤","🎧","📸","🔒","🔑"] },
+      { name: "Stickers", items: [] }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const fmtTime = (sec) => (!Number.isFinite(sec) || sec < 0) ? "0:00" : `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
+    const isMediaUrl = (v) => /^(https?:\/\/|blob:|data:image\/)/i.test((v || "").trim());
+
+    let sbClient = null, rtChannel = null, presenceTimer = null;
+    let session = null, roomMeta = null, messages = [], replyTarget = null;
+    let userScrolledAway = false, pendingUnread = 0, forceScrollNext = true;
+    let activeEmojiCat = 0, modalEmojiCat = 0, reactTargetMsgId = null, pendingDeleteId = null;
+    let searchHits = [], searchIdx = -1, stagedMedia = [], stageOnce = false, activeOnceMsg = null, lbZoom = 1;
+    let mediaRecorder = null, recStream = null, recChunks = [], recCancelFlag = false, recTimerInt = null, recSeconds = 0, recWaveSamples = [];
+    let audioCtx = null, analyser = null, waveRaf = null, waveHistory = new Array(28).fill(0.12);
+    let liveCamStream = null, liveCamFacing = "environment";
+    const mediaStore = new Map();
+    const loadedMediaIds = new Set();
+    const audioElements = new Map();
+
+    function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600); }
+    function syncSendMic() { $("sendBtn").style.display = ($("msgInput").value.trim().length > 0 || stagedMedia.length > 0) ? "grid" : "none"; }
+    function closeEmojiDrawer() { $("emojiDrawer").classList.remove("open"); }
+    function getBurnedSet() { try { return new Set(JSON.parse(localStorage.getItem(BURNED_KEY) || "[]")); } catch (_) { return new Set(); } }
+    function markBurnedLocal(msgId) { const s = getBurnedSet(); s.add(msgId); try { localStorage.setItem(BURNED_KEY, JSON.stringify([...s].slice(-500))); } catch (_) {} }
+    function getSeenMediaSet() { try { return new Set(JSON.parse(sessionStorage.getItem(SEEN_MEDIA_KEY) || "[]")); } catch (_) { return new Set(); } }
+    function markSeenMedia(msgId) { if (!msgId) return; const s = getSeenMediaSet(); s.add(msgId); try { sessionStorage.setItem(SEEN_MEDIA_KEY, JSON.stringify([...s].slice(-400))); } catch (_) {} }
+    function loadSession() { try { const r = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); return (r?.roomId && r?.userId) ? r : null; } catch (_) { return null; } }
+    function saveSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); session = s; }
+    function renderAvatar(val, fallback = "🕶️") { const v = (val || fallback || "🕶️").trim(); return isMediaUrl(v) ? `<img src="${esc(v)}" alt="avatar" />` : esc(v); }
+
+    function initSb() {
+      if (!window.supabase?.createClient) return null;
+      sbClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+      return sbClient;
+    }
+
+    function guessContentType(kind, fileName, blobType) {
+      if (blobType && blobType !== "application/octet-stream") return blobType;
+      const ext = (fileName || "").split(".").pop().toLowerCase();
+      if (kind === "audio") return ext === "mp4" || ext === "m4a" ? "audio/mp4" : "audio/webm";
+      if (kind === "video") return ext === "webm" ? "video/webm" : "video/mp4";
+      if (kind === "photo") return ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+      return "application/octet-stream";
+    }
+
+    async function uploadMedia(kind, fileName, item) {
+      const ext = (fileName || (kind === "audio" ? "webm" : kind === "video" ? "mp4" : "jpg")).split(".").pop().toLowerCase();
+      const path = `${session.roomId}/${session.userId}_${Date.now()}_${Math.random().toString(36).slice(2,6)}.${ext}`;
+      const blob = item instanceof Blob ? item : await (await fetch(item)).blob();
+      const { error } = await sbClient.storage.from(STORAGE_BUCKET).upload(path, blob, { upsert: false, contentType: guessContentType(kind, fileName, blob.type) });
+      if (error) throw error;
+      return path;
+    }
+
+    async function getSignedUrl(path, ttl = 600) {
+      if (!sbClient || !path) return "";
+      const { data, error } = await sbClient.storage.from(STORAGE_BUCKET).createSignedUrl(path, ttl);
+      return error ? "" : (data?.signedUrl || "");
+    }
+
+    function isNearBottom(el, threshold = 140) { return (el.scrollHeight - el.scrollTop - el.clientHeight) <= threshold; }
+    function updateScrollUI() {
+      const box = $("messages"), btn = $("scrollDownBtn"), badge = $("scrollDownBadge");
+      const away = !isNearBottom(box, 140); userScrolledAway = away;
+      btn.classList.toggle("open", away || pendingUnread > 0);
+      badge.textContent = pendingUnread > 99 ? "99+" : String(pendingUnread);
+      badge.classList.toggle("show", pendingUnread > 0);
+      if (!away) { pendingUnread = 0; badge.classList.remove("show"); }
+    }
+    function scrollToBottom(mode = "auto") {
+      const box = $("messages");
+      requestAnimationFrame(() => {
+        if (mode === "smooth") box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+        else box.scrollTop = box.scrollHeight;
+        pendingUnread = 0; updateScrollUI();
+      });
+    }
+    $("messages").addEventListener("scroll", updateScrollUI, { passive: true });
+    $("scrollDownBtn").addEventListener("click", () => scrollToBottom("smooth"));
+
+    function applyTheme() {
+      const fs = Number(session?.fontSize) || 14.5, bs = Number(session?.bubbleScale) || 1;
+      document.documentElement.style.setProperty("--bubble-out", session?.outColor || "#005c4b");
+      document.documentElement.style.setProperty("--bubble-in", session?.inColor || "#16232d");
+      document.documentElement.style.setProperty("--font-msg", `${fs}px`);
+      document.documentElement.style.setProperty("--bubble-pad-y", `${bs === 3 ? 13 : bs === 2 ? 10 : 8}px`);
+      document.documentElement.style.setProperty("--bubble-pad-x", `${bs === 3 ? 17 : bs === 2 ? 14 : 11}px`);
+      const wp = session?.wallpaper || "";
+      $("wallpaperLayer").style.backgroundImage = wp
+        ? `url("${wp}")`
+        : `radial-gradient(circle at 50% 18%, rgba(0, 224, 164, 0.06), transparent 55%), url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237ef9d4' stroke-opacity='0.045' stroke-width='1'%3E%3Ccircle cx='22' cy='24' r='6'/%3E%3Cpath d='M58 18l8 11-8 11-8-11z'/%3E%3Cpath d='M92 20h16M100 12v16'/%3E%3Cpath d='M16 76c6-6 15-6 21 0'/%3E%3Ccircle cx='66' cy='78' r='4.5'/%3E%3C/g%3E%3C/svg%3E")`;
+      $("wallpaperLayer").style.backgroundSize = wp ? "cover" : "auto, 140px 140px";
+      $("wallpaperLayer").style.opacity = wp ? "0.26" : "1";
+    }
+
+    function openLightbox(kind, src, title = "Vista ampliada") {
+      if (!src) return;
+      lbZoom = 1; $("lightboxTitle").textContent = title;
+      $("lightboxStage").innerHTML = kind === "video"
+        ? `<video src="${src}" controls autoplay playsinline></video>`
+        : `<img id="lbImg" src="${src}" alt="ampliada" style="transform:scale(1)" />`;
+      $("lightbox").classList.add("open");
+    }
+    $("lbZoomBtn").addEventListener("click", () => { const img = $("lbImg"); if (!img) return; lbZoom = lbZoom === 1 ? 1.85 : lbZoom === 1.85 ? 2.6 : 1; img.style.transform = `scale(${lbZoom})`; });
+    $("lbCloseBtn").addEventListener("click", () => { $("lightbox").classList.remove("open"); $("lightboxStage").innerHTML = ""; });
+
+    async function revealMediaMessage(msg, openAfter = false) {
+      if (!msg) return;
+      let src = mediaStore.get(msg.id) || "";
+      if (!src && msg.mediaPath) {
+        src = await getSignedUrl(msg.mediaPath, 600);
+        if (src) { mediaStore.set(msg.id, src); markSeenMedia(msg.id); }
+      }
+      if (!src) return toast("No se pudo cargar el archivo");
+      loadedMediaIds.add(msg.id);
+      renderMessages();
+      if (openAfter) openLightbox(msg.kind, src, msg.fileName || (msg.kind === "video" ? "Video" : "Foto"));
+    }
+
+    async function openOnceMedia(msg) {
+      if (!msg) return;
+      if (msg.burned) return toast("Esta foto de vista única ya fue abierta");
+      let signed = mediaStore.get(msg.id) || "";
+      if (!signed && msg.mediaPath) signed = await getSignedUrl(msg.mediaPath, 90);
+      if (!signed) return toast("No se pudo abrir la vista única");
+
+      activeOnceMsg = msg;
+      $("onceTitle").textContent = `① ${msg.kind === "video" ? "Video" : "Foto"} de vista única`;
+      $("onceStage").innerHTML = msg.kind === "video"
+        ? `<video src="${signed}" autoplay playsinline controls></video>`
+        : `<img src="${signed}" alt="vista única" />`;
+      $("onceViewer").classList.add("open");
+
+      msg.burned = true; markBurnedLocal(msg.id); mediaStore.delete(msg.id); loadedMediaIds.delete(msg.id);
+      if (sbClient && session) {
+        await sbClient.from("kova_message_states").upsert({
+          message_id: msg.id, user_id: session.userId, viewed_once: true, updated_at: new Date().toISOString()
+        }, { onConflict: "message_id,user_id" });
+      }
+      renderMessages();
+    }
+
+    function closeOnceViewer() {
+      $("onceViewer").classList.remove("open");
+      $("onceStage").innerHTML = "";
+      if (activeOnceMsg) { markBurnedLocal(activeOnceMsg.id); activeOnceMsg = null; renderMessages(); }
+    }
+    $("onceCloseBtn").addEventListener("click", closeOnceViewer);
+
+    function buildWave(seed = "") {
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return Array.from({ length: 32 }, (_, i) => {
+        const v = Math.abs(Math.sin((i + 1) * 0.72 + (h % 97) * 0.05)) * 0.72 + Math.abs(Math.cos(i * 1.35)) * 0.28;
+        return Math.max(0.18, Math.min(1, Number(v.toFixed(2))));
+      });
+    }
+
+    function paintWave(msg, ratio = 0) {
+      const canvas = $("messages").querySelector(`canvas[data-wave="${msg.id}"]`); if (!canvas) return;
+      const ctx = canvas.getContext("2d"), w = canvas.width || 180, h = canvas.height || 24;
+      const samples = (msg.wave && msg.wave.length) ? msg.wave : buildWave(msg.id);
+      ctx.clearRect(0, 0, w, h);
+      const step = w / samples.length;
+      for (let i = 0; i < samples.length; i++) {
+        const amp = Math.max(0.18, samples[i]), barH = Math.max(4, amp * (h - 5));
+        ctx.fillStyle = (i / samples.length) <= ratio ? "#00e0a4" : "rgba(238,245,248,0.34)";
+        ctx.fillRect(i * step + 1.2, (h - barH) / 2, Math.max(2.2, step - 3.2), barH);
+      }
+      ctx.beginPath();
+      ctx.arc(Math.max(5, Math.min(w - 5, Math.floor(ratio * samples.length) * step + 2)), h / 2, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8"; ctx.fill();
+    }
+
+    function openReactPopover(msgId, clientX, clientY) {
+      reactTargetMsgId = msgId;
+      const pop = $("reactPopover");
+      pop.innerHTML = QUICK_REACTIONS.map(e => `<button type="button" data-qreact="${e}">${e}</button>`).join("") + `<button type="button" class="plus-btn" id="openFullReactBtn">+</button>`;
+      pop.querySelectorAll("[data-qreact]").forEach(btn => btn.addEventListener("click", () => { applyReaction(reactTargetMsgId, btn.dataset.qreact); pop.classList.remove("open"); }));
+      $("openFullReactBtn").addEventListener("click", () => { pop.classList.remove("open"); renderModalEmojiPicker(); $("emojiPickerModal").classList.add("open"); });
+      pop.classList.add("open");
+      const rect = pop.getBoundingClientRect();
+      pop.style.left = `${Math.max(10, Math.min(window.innerWidth - rect.width - 10, clientX - rect.width / 2))}px`;
+      pop.style.top = `${Math.max(10, clientY - rect.height - 14)}px`;
+    }
+
+    async function applyReaction(msgId, emoji) {
+      const msg = messages.find(x => x.id === msgId); if (!msg || !sbClient) return;
+      msg.reactions = msg.reactions || [];
+      if (!msg.reactions.includes(emoji)) msg.reactions.push(emoji);
+      await sbClient.from("kova_messages").update({ reactions: msg.reactions }).eq("id", msg.id);
+      renderMessages();
+    }
+
+    function renderMessages() {
+      applyTheme();
+      const box = $("messages"), prevScroll = box.scrollTop, wasBottom = isNearBottom(box, 140) || forceScrollNext;
+      const adminAvatar = roomMeta?.admin_avatar || roomMeta?.emoji || "🕶️";
+      const visible = messages.filter(m => !m.hiddenForMe);
+      const seenSet = getSeenMediaSet(), hitId = searchHits[searchIdx] || null;
+      const metaOut = (t) => `<span class="bubble-meta"><span>${esc(t)}</span><span class="checks">✓✓</span></span>`;
+      const metaIn = (t) => `<span class="bubble-meta"><span>${esc(t)}</span></span>`;
+
+      box.innerHTML = (visible.length ? `<div class="day-pill">HOY</div>` : "") + visible.map(m => {
+        const isOut = m.from === "out", meta = isOut ? metaOut(m.time) : metaIn(m.time);
+        const quote = m.replyTo ? `<div class="reply-quote">↩ ${esc(m.replyTo.author)}: ${esc(m.replyTo.text)}</div>` : "";
+        let body = "", extraCls = "";
+
+        if (m.kind === "sticker") {
+          extraCls = "sticker-bubble";
+          body = `<div class="sticker-card"><span class="sticker-art">${esc(m.stickerArt)}</span><span class="sticker-cap">${esc(m.stickerCap)}</span></div>${meta}`;
+        } else if (m.kind === "photo" || m.kind === "video") {
+          const icon = m.kind === "photo" ? "🖼️" : "🎬";
+          if (m.once) {
+            body = m.burned
+              ? `<button type="button" class="once-btn burned" disabled>① Vista única · Abierta</button><div class="text-flow">${meta}</div>`
+              : `<button type="button" class="once-btn" data-once="${m.id}">① Toca para ver una sola vez</button><div class="text-flow">${meta}</div>`;
+          } else {
+            const src = mediaStore.get(m.id) || "";
+            const isRevealed = loadedMediaIds.has(m.id) && !!src;
+            if (isRevealed) {
+              body = `${m.kind==="photo" ? `<img src="${src}" data-zoom="${m.id}" alt="foto" />` : `<video src="${src}" controls playsinline preload="metadata"></video>`}<div class="text-flow">${m.text?`<div class="text-content" style="margin-top:5px">${esc(m.text)}</div>`:""}${meta}</div>`;
+            } else {
+              const wasCached = seenSet.has(m.id);
+              body = `<div class="media-gate ${wasCached?"cached-opaque":""}" data-reveal="${m.id}"><div><div class="media-gate-icon">${icon}</div><div class="media-gate-lbl">${esc(m.fileName || (m.kind==="photo"?"Foto":"Video"))}</div><div class="media-gate-sub">${wasCached?"En caché · Toca para mostrar":"Toca para cargar foto"}</div></div></div><div class="text-flow">${m.text?`<div class="text-content" style="margin-top:5px">${esc(m.text)}</div>`:""}${meta}</div>`;
+            }
+          }
+        } else if (m.kind === "doc") {
+          body = `<div class="doc-card">📄<div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.fileName)}</div><div style="font-size:11.5px;color:var(--muted)">${esc(m.fileSize)}</div></div></div><div class="text-flow">${meta}</div>`;
+        } else if (m.kind === "audio") {
+          const rate = m.rate || 1, dur = m.duration || 0, av = isOut ? "YO" : adminAvatar;
+          body = `
+            <div class="wa-audio">
+              <button type="button" class="wa-audio-play" data-audio="${m.id}">▶</button>
+              <div class="wa-audio-mid">
+                <div class="wa-audio-track">
+                  <canvas class="wa-audio-canvas" data-wave="${m.id}" width="180" height="24"></canvas>
+                  <input type="range" class="wa-audio-seek" data-seek="${m.id}" min="0" max="${dur||100}" step="0.1" value="0" />
+                </div>
+                <div class="wa-audio-foot">
+                  <span class="wa-audio-left"><span data-cur="${m.id}">${fmtTime(dur)}</span><button type="button" class="speed-cycle-btn ${rate>1?"boosted":""}" data-cycle="${m.id}">${rate}x</button></span>
+                  ${meta}
+                </div>
+              </div>
+              <div class="wa-avatar-wrap"><div class="wa-avatar">${isOut ? "YO" : renderAvatar(av, "🕶️")}</div><span class="wa-mic-badge">🎤</span></div>
+            </div>`;
+        } else {
+          body = `<div class="text-flow"><div class="text-content">${esc(m.text)}</div>${meta}</div>`;
+        }
+        const rx = m.reactions?.length ? `<div class="reactions-bar">${m.reactions.join("")}</div>` : "";
+        return `<div class="msg-row ${isOut?"out":"in"} ${m.id===hitId?"hit":""}" data-mid="${m.id}"><div class="bubble ${isOut?"out":"in"} ${extraCls}">${quote}${body}</div>${rx}</div>`;
+      }).join("");
+
+      visible.filter(m => m.kind === "audio").forEach(m => paintWave(m, 0));
+
+      box.querySelectorAll("[data-reveal]").forEach(el => el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        revealMediaMessage(messages.find(x => x.id === el.dataset.reveal), false);
+      }));
+      box.querySelectorAll("[data-zoom]").forEach(img => img.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const msg = messages.find(x => x.id === img.dataset.zoom);
+        openLightbox(msg?.kind || "photo", mediaStore.get(msg?.id) || img.src, msg?.fileName || "Foto");
+      }));
+      box.querySelectorAll("[data-once]").forEach(btn => btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openOnceMedia(messages.find(x => x.id === btn.dataset.once));
+      }));
+
+      box.querySelectorAll(".msg-row").forEach(row => {
+        const msg = messages.find(x => x.id === row.dataset.mid); if (!msg) return;
+        let sx = 0, sy = 0, timer = null, longPress = false, swiped = false;
+        row.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button,video,audio,input,[data-reveal],[data-zoom],[data-once]")) return;
+          sx = e.clientX; sy = e.clientY; longPress = false; swiped = false;
+          timer = setTimeout(() => { longPress = true; pendingDeleteId = msg.id; $("deleteModal").classList.add("open"); }, 540);
+        });
+        row.addEventListener("pointermove", (e) => {
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(timer);
+          if (dx > 22 && Math.abs(dy) < 36) { row.style.transform = `translateX(${Math.min(84, dx * 0.55)}px)`; row.classList.toggle("reply-ready", dx >= 52); if (dx >= 52) swiped = true; }
+        });
+        row.addEventListener("pointerup", (e) => {
+          clearTimeout(timer);
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          row.style.transform = ""; row.classList.remove("reply-ready");
+          if (longPress || e.target.closest("button,video,audio,input,[data-reveal],[data-zoom],[data-once]")) return;
+          if (swiped || (dx >= 52 && Math.abs(dy) < 40)) {
+            replyTarget = { author: msg.from === "out" ? "Tú" : (roomMeta?.admin_display_name || "Admin"), text: msg.text || (msg.kind === "sticker" ? `Sticker ${msg.stickerArt}` : `[${msg.kind}]`) };
+            $("replyAuthor").textContent = "Respondiendo a " + replyTarget.author; $("replyText").textContent = replyTarget.text;
+            $("replyBanner").classList.add("open");
+          } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) openReactPopover(msg.id, e.clientX, e.clientY);
+        });
+        row.addEventListener("pointercancel", () => { clearTimeout(timer); row.style.transform = ""; row.classList.remove("reply-ready"); });
+      });
+
+      box.querySelectorAll("[data-audio]").forEach(btn => btn.addEventListener("click", async () => {
+        const msg = messages.find(x => x.id === btn.dataset.audio); if (!msg?.mediaPath) return;
+        let a = audioElements.get(msg.id);
+        if (!a) {
+          const url = await getSignedUrl(msg.mediaPath, 600); if (!url) return toast("Audio no disponible");
+          a = new Audio(url);
+          a.addEventListener("timeupdate", () => {
+            const cur = box.querySelector(`[data-cur="${msg.id}"]`); if (cur) cur.textContent = fmtTime(a.currentTime);
+            paintWave(msg, a.duration ? Math.min(1, a.currentTime / a.duration) : 0);
+          });
+          a.addEventListener("ended", () => { btn.textContent = "▶"; paintWave(msg, 0); });
+          audioElements.set(msg.id, a);
+        }
+        a.playbackRate = msg.rate || 1;
+        if (a.paused) { a.play(); btn.textContent = "⏸"; } else { a.pause(); btn.textContent = "▶"; }
+      }));
+
+      box.querySelectorAll("[data-cycle]").forEach(btn => btn.addEventListener("click", () => {
+        const msg = messages.find(x => x.id === btn.dataset.cycle); if (!msg) return;
+        msg.rate = SPEED_STEPS[(SPEED_STEPS.indexOf(msg.rate || 1) + 1) % SPEED_STEPS.length];
+        const a = audioElements.get(msg.id); if (a) a.playbackRate = msg.rate;
+        btn.textContent = `${msg.rate}x`; btn.classList.toggle("boosted", msg.rate > 1);
+      }));
+
+      if (hitId) box.querySelector(`[data-mid="${hitId}"]`)?.scrollIntoView({ block: "center" });
+      else if (wasBottom) scrollToBottom("auto");
+      else { box.scrollTop = prevScroll; updateScrollUI(); }
+      forceScrollNext = false;
+    }
+
+    async function pushMsg(payload) {
+      if (!sbClient) initSb();
+      if (!sbClient || !session?.roomId) return toast("Sin sesión activa en la sala");
+      let mediaPath = "";
+      const srcItem = payload.blob || payload.src;
+      if (srcItem && ["photo","video","audio","doc"].includes(payload.kind)) {
+        try { mediaPath = await uploadMedia(payload.kind, payload.fileName || "", srcItem); }
+        catch (e) { return toast("Error subiendo archivo: " + (e?.message || e)); }
+      }
+      const { data: inserted, error } = await sbClient.from("kova_messages").insert({
+        room_id: session.roomId, sender_id: session.userId, kind: payload.kind, text: payload.text || "",
+        sticker_art: payload.stickerArt || null, sticker_cap: payload.stickerCap || null,
+        media_path: mediaPath || null, file_name: payload.fileName || null, file_size: payload.fileSize || null,
+        rate: payload.rate || 1, duration: payload.duration || 0, wave: payload.wave || [],
+        once: !!payload.once, reply_to: payload.replyTo || null, reactions: []
+      }).select().single();
+      if (error) return toast("Error al enviar: " + (error.message || ""));
+
+      if (payload.src && !payload.once) { mediaStore.set(inserted.id, payload.src); loadedMediaIds.add(inserted.id); markSeenMedia(inserted.id); }
+      if (!messages.some(x => x.id === inserted.id)) {
+        messages.push({
+          id: inserted.id, from: "out", kind: inserted.kind, text: inserted.text || "",
+          stickerArt: inserted.sticker_art || "", stickerCap: inserted.sticker_cap || "",
+          mediaPath: inserted.media_path || "", fileName: inserted.file_name || "", fileSize: inserted.file_size || "",
+          rate: inserted.rate || 1, duration: inserted.duration || 0, wave: Array.isArray(inserted.wave) ? inserted.wave : [],
+          once: !!inserted.once, burned: false, hiddenForMe: false, replyTo: inserted.reply_to || null, reactions: [],
+          time: new Date(inserted.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+      }
+      forceScrollNext = true; renderMessages(); scrollToBottom("smooth");
+    }
+
+    async function syncRoom() {
+      if (!sbClient || !session?.roomId) return;
+      const burnedSet = getBurnedSet();
+      const { data: room } = await sbClient.from("kova_rooms").select("*").eq("id", session.roomId).single();
+      if (room) {
+        roomMeta = room;
+        $("roomTitle").textContent = room.admin_display_name || room.name || "Kova Chat";
+        $("adminAvatarBox").innerHTML = renderAvatar(room.admin_avatar || room.emoji, "🕶️");
+        $("roomSub").textContent = room.status || "En línea";
+        $("adminDot").classList.toggle("online", !!room.client_online);
+      }
+      const { data: mem } = await sbClient.from("kova_room_members").select("*").eq("room_id", session.roomId).eq("user_id", session.userId).maybeSingle();
+      if (mem) {
+        session.fontSize = Number(mem.font_size) || session.fontSize || 14.5;
+        session.bubbleScale = Number(mem.bubble_scale) || session.bubbleScale || 1;
+        session.outColor = mem.out_color || session.outColor || "#005c4b";
+        session.inColor = mem.in_color || session.inColor || "#16232d";
+        session.wallpaper = mem.wallpaper_url || session.wallpaper || "";
+        saveSession(session);
+      }
+      const { data: rows } = await sbClient.from("kova_messages").select("*").eq("room_id", session.roomId).order("created_at", { ascending: true });
+      const msgIds = (rows || []).map(x => x.id);
+      let statesMap = new Map();
+      if (msgIds.length) {
+        const { data: stRows } = await sbClient.from("kova_message_states").select("*").eq("user_id", session.userId).in("message_id", msgIds);
+        (stRows || []).forEach(s => statesMap.set(s.message_id, s));
+      }
+      messages = (rows || []).map(m => {
+        const st = statesMap.get(m.id);
+        return {
+          id: m.id, from: m.sender_id === session.userId ? "out" : "in", kind: m.kind, text: m.text || "",
+          stickerArt: m.sticker_art || "", stickerCap: m.sticker_cap || "", mediaPath: m.media_path || "",
+          fileName: m.file_name || "", fileSize: m.file_size || "",
+          rate: m.rate || 1, duration: m.duration || 0, wave: Array.isArray(m.wave) ? m.wave : [],
+          once: !!m.once, burned: !!(st?.viewed_once || burnedSet.has(m.id)), hiddenForMe: !!st?.hidden_for_me,
+          replyTo: m.reply_to || null, reactions: Array.isArray(m.reactions) ? m.reactions : [],
+          time: new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+      });
+      renderMessages(); subscribeRealtime();
+    }
+
+    function subscribeRealtime() {
+      if (!sbClient || !session?.roomId || rtChannel) return;
+      rtChannel = sbClient.channel("kova-client-" + session.roomId)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "kova_messages", filter: `room_id=eq.${session.roomId}` }, (payload) => {
+          const m = payload.new; if (messages.some(x => x.id === m.id)) return;
+          const isOut = m.sender_id === session.userId;
+          messages.push({
+            id: m.id, from: isOut ? "out" : "in", kind: m.kind, text: m.text || "",
+            stickerArt: m.sticker_art || "", stickerCap: m.sticker_cap || "", mediaPath: m.media_path || "",
+            fileName: m.file_name || "", fileSize: m.file_size || "",
+            rate: m.rate || 1, duration: m.duration || 0, wave: Array.isArray(m.wave) ? m.wave : [],
+            once: !!m.once, burned: false, hiddenForMe: false, replyTo: m.reply_to || null,
+            reactions: Array.isArray(m.reactions) ? m.reactions : [],
+            time: new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          if (!isOut && userScrolledAway) pendingUnread++;
+          if (isOut) forceScrollNext = true;
+          renderMessages();
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "kova_messages", filter: `room_id=eq.${session.roomId}` }, (payload) => {
+          const msg = messages.find(x => x.id === payload.new.id);
+          if (msg) { msg.reactions = Array.isArray(payload.new.reactions) ? payload.new.reactions : []; renderMessages(); }
+        })
+        .subscribe();
+    }
+
+    async function compressImageBlob(file, maxW = 1080, q = 0.82) {
+      if (typeof createImageBitmap === "function") {
+        try {
+          const bmp = await createImageBitmap(file);
+          const s = Math.min(1, maxW / (bmp.width || maxW));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+          const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", q));
+          if (blob && blob.size > 0) return blob;
+        } catch (_) {}
+      }
+      return file;
+    }
+
+    function renderStage() {
+      const stage = $("mediaStage"), thumbs = $("stageThumbs");
+      stage.classList.toggle("open", stagedMedia.length > 0);
+      thumbs.innerHTML = stagedMedia.map((m, idx) => {
+        const mediaHtml = m.src
+          ? (m.kind === "video" ? `<video src="${m.src}" muted playsinline></video>` : `<img src="${m.src}" alt="${esc(m.fileName || "foto")}" />`)
+          : `<div class="stage-thumb-fallback">${m.kind === "video" ? "🎬" : "🖼️"}</div>`;
+        return `<div class="stage-thumb-card" data-idx="${idx}">${mediaHtml}</div>`;
+      }).join("");
+      $("onceToggleBtn").textContent = stageOnce ? "① Vista única ON" : "① Vista única";
+      $("onceToggleBtn").classList.toggle("active", stageOnce);
+      syncSendMic();
+    }
+
+    async function fileToDataUrl(f) {
+      return await new Promise((resolve) => {
+        try {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result || ""));
+          fr.onerror = () => resolve("");
+          fr.readAsDataURL(f);
+        } catch (_) { resolve(""); }
+      });
+    }
+
+    async function safePrepareFile(f) {
+      const isVid = (f.type || "").startsWith("video/") || /\.(mp4|mov|webm|m4v|3gp)$/i.test(f.name || "");
+      const kind = isVid ? "video" : "photo";
+      let previewUrl = "";
+      try { previewUrl = URL.createObjectURL(f); } catch (_) {}
+      if (!previewUrl) previewUrl = await fileToDataUrl(f);
+
+      let uploadBlob = f;
+      if (kind === "photo") {
+        try {
+          const compressed = await compressImageBlob(f, 1080, 0.82);
+          if (compressed && compressed.size > 0) uploadBlob = compressed;
+        } catch (_) {}
+      }
+      return { kind, src: previewUrl, blob: uploadBlob, fileName: f.name || (isVid ? "video.mp4" : "foto.jpg") };
+    }
+
+    async function ingestFiles(files) {
+      if (!files?.length) return;
+      let added = 0;
+      for (const f of files) {
+        if (!f) continue;
+        try {
+          const item = await safePrepareFile(f);
+          if (!item.src && !item.blob) continue;
+          stagedMedia.push(item);
+          added++;
+          renderStage();
+        } catch (_) {}
+      }
+      if (added) toast(`${added} archivo(s) listos · toca ➤`);
+      else toast("No se pudo leer el archivo");
+    }
+
+    function openPickerSync(inputEl) {
+      if (!inputEl) return;
+      inputEl.value = "";
+      inputEl.click();
+    }
+
+    async function openLiveCamera(facing = "environment") {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        openPickerSync($("fileCamera"));
+        return;
+      }
+      stopLiveCamera();
+      liveCamFacing = facing;
+      try {
+        liveCamStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facing } },
+          audio: false
+        });
+        $("liveCamVideo").srcObject = liveCamStream;
+        $("liveCamModal").classList.add("open");
+      } catch (_) {
+        openPickerSync($("fileCamera"));
+      }
+    }
+
+    function stopLiveCamera() {
+      if (liveCamStream) {
+        liveCamStream.getTracks().forEach(t => t.stop());
+        liveCamStream = null;
+      }
+      $("liveCamVideo").srcObject = null;
+      $("liveCamModal").classList.remove("open");
+    }
+
+    $("liveCamCloseBtn").addEventListener("click", stopLiveCamera);
+    $("liveCamSwitchBtn").addEventListener("click", () => openLiveCamera(liveCamFacing === "environment" ? "user" : "environment"));
+    $("liveCamSnapBtn").addEventListener("click", async () => {
+      const vid = $("liveCamVideo");
+      if (!vid.videoWidth || !vid.videoHeight) return toast("Cámara aún cargando");
+      const c = document.createElement("canvas");
+      c.width = vid.videoWidth; c.height = vid.videoHeight;
+      c.getContext("2d").drawImage(vid, 0, 0, c.width, c.height);
+      const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+      stopLiveCamera();
+      if (blob) {
+        const file = new File([blob], `cam_${Date.now()}.jpg`, { type: "image/jpeg" });
+        await ingestFiles([file]);
+      }
+    });
+
+    function clearStage() {
+      stagedMedia.forEach(m => { if (m.src?.startsWith("blob:")) { try { URL.revokeObjectURL(m.src); } catch (_) {} } });
+      stagedMedia = []; stageOnce = false; renderStage();
+    }
+
+    // Disparos síncronos para conservar el gesto del usuario en WebView
+    $("camBtn").addEventListener("click", () => openPickerSync($("fileGallery")));
+    $("pickCameraBtn").addEventListener("click", () => {
+      $("attachPop").classList.remove("open");
+      if (navigator.mediaDevices?.getUserMedia) openLiveCamera("environment");
+      else openPickerSync($("fileCamera"));
+    });
+    $("pickGalleryBtn").addEventListener("click", () => {
+      $("attachPop").classList.remove("open");
+      openPickerSync($("fileGallery"));
+    });
+
+    $("fileCamera").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) await ingestFiles(files);
+    });
+    $("fileGallery").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) await ingestFiles(files);
+    });
+
+    $("onceToggleBtn").addEventListener("click", () => { stageOnce = !stageOnce; renderStage(); toast(stageOnce ? "Vista única ① activa" : "Envío normal"); });
+    $("clearStageBtn").addEventListener("click", clearStage);
+    $("pickDocBtn").addEventListener("click", () => { $("attachPop").classList.remove("open"); openPickerSync($("fileDoc")); });
+    $("fileDoc").addEventListener("change", async () => { const f = $("fileDoc").files?.[0]; if (!f) return; await pushMsg({ kind: "doc", fileName: f.name, fileSize: (f.size / 1024).toFixed(1) + " KB", blob: f, src: URL.createObjectURL(f) }); $("fileDoc").value = ""; });
+    $("clipBtn").addEventListener("click", (e) => { e.stopPropagation(); $("attachPop").classList.toggle("open"); });
+
+    function renderEmojiDrawer() {
+      const isStickers = EMOJI_CATS[activeEmojiCat]?.name === "Stickers";
+      $("emojiTabs").innerHTML = EMOJI_CATS.map((c, i) => `<button type="button" class="emoji-tab ${i===activeEmojiCat?"active":""}" data-cat="${i}">${c.name}</button>`).join("");
+      $("emojiTabs").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { activeEmojiCat = Number(b.dataset.cat); renderEmojiDrawer(); }));
+      $("emojiGrid").style.display = isStickers ? "none" : "grid"; $("stickerGrid").style.display = isStickers ? "grid" : "none";
+      if (!isStickers) {
+        $("emojiGrid").innerHTML = EMOJI_CATS[activeEmojiCat].items.map(e => `<button type="button" class="emoji-btn" data-e="${e}">${e}</button>`).join("");
+        $("emojiGrid").querySelectorAll("[data-e]").forEach(b => b.addEventListener("click", () => { $("msgInput").value += b.dataset.e; syncSendMic(); }));
+      } else {
+        $("stickerGrid").innerHTML = STICKERS.map(s => `<button type="button" class="sticker-pick" data-art="${s.art}" data-cap="${s.cap}"><span>${s.art}</span><span>${s.cap}</span></button>`).join("");
+        $("stickerGrid").querySelectorAll(".sticker-pick").forEach(b => b.addEventListener("click", () => pushMsg({ kind: "sticker", stickerArt: b.dataset.art, stickerCap: b.dataset.cap, replyTo: replyTarget })));
+      }
+    }
+    function renderModalEmojiPicker() {
+      const cats = EMOJI_CATS.filter(c => c.name !== "Stickers");
+      $("modalEmojiTabs").innerHTML = cats.map((c, i) => `<button type="button" class="emoji-tab ${i===modalEmojiCat?"active":""}" data-mcat="${i}">${c.name}</button>`).join("");
+      $("modalEmojiTabs").querySelectorAll("[data-mcat]").forEach(b => b.addEventListener("click", () => { modalEmojiCat = Number(b.dataset.mcat); renderModalEmojiPicker(); }));
+      $("modalEmojiGrid").innerHTML = cats[modalEmojiCat].items.map(e => `<button type="button" class="emoji-btn" data-me="${e}">${e}</button>`).join("");
+      $("modalEmojiGrid").querySelectorAll("[data-me]").forEach(b => b.addEventListener("click", () => { applyReaction(reactTargetMsgId, b.dataset.me); $("emojiPickerModal").classList.remove("open"); }));
+    }
+    renderEmojiDrawer();
+    $("emojiToggleBtn").addEventListener("click", () => $("emojiDrawer").classList.toggle("open"));
+    $("pickStickerPopBtn").addEventListener("click", () => { $("attachPop").classList.remove("open"); activeEmojiCat = EMOJI_CATS.findIndex(c => c.name === "Stickers"); renderEmojiDrawer(); $("emojiDrawer").classList.add("open"); });
+
+    function drawWaveLoop() {
+      const canvas = $("waveCanvas"); if (!canvas || !analyser) return;
+      const ctx = canvas.getContext("2d"), data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(data);
+      let sum = 0; for (let i = 0; i < data.length; i++) sum += data[i];
+      const level = Math.min(1, Math.max(0.08, (sum / data.length) / 95));
+      waveHistory.pop(); waveHistory.unshift(level);
+      if (recWaveSamples.length < 36) recWaveSamples.push(level);
+      const w = canvas.width, h = canvas.height, step = w / waveHistory.length;
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < waveHistory.length; i++) {
+        const amp = Math.max(0.18, waveHistory[i]), barH = Math.max(4, amp * (h - 4)), x = i * step + 1.5;
+        ctx.fillStyle = `rgba(0, 224, 164, ${0.35 + (i / waveHistory.length) * 0.65})`;
+        ctx.fillRect(x, (h - barH) / 2, Math.max(2.5, step - 3), barH);
+      }
+      waveRaf = requestAnimationFrame(drawWaveLoop);
+    }
+    function stopWaveUI() {
+      cancelAnimationFrame(waveRaf); clearInterval(recTimerInt);
+      $("composer").classList.remove("recording"); $("micBtn").classList.remove("recording");
+      $("micBtn").textContent = "🎤"; $("recTime").textContent = "0:00"; waveHistory = new Array(28).fill(0.12);
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; } analyser = null;
+    }
+    $("micBtn").addEventListener("click", async () => {
+      if (!mediaRecorder) {
+        try {
+          recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = []; recCancelFlag = false; recSeconds = 0; recWaveSamples = [];
+          mediaRecorder = new MediaRecorder(recStream);
+          mediaRecorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+          mediaRecorder.onstop = async () => {
+            const canceled = recCancelFlag, waveSnap = recWaveSamples.length ? [...recWaveSamples] : buildWave(String(Date.now()));
+            recStream.getTracks().forEach(t => t.stop()); stopWaveUI();
+            if (!canceled && recChunks.length) {
+              const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+              await pushMsg({ kind: "audio", fileName: "audio.webm", blob, src: URL.createObjectURL(blob), duration: recSeconds || 1, rate: 1, wave: waveSnap });
+            }
+            mediaRecorder = null;
+          };
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          analyser = audioCtx.createAnalyser(); analyser.fftSize = 64;
+          audioCtx.createMediaStreamSource(recStream).connect(analyser);
+          mediaRecorder.start();
+          $("composer").classList.add("recording"); $("micBtn").classList.add("recording"); $("micBtn").textContent = "➤";
+          recTimerInt = setInterval(() => { recSeconds++; $("recTime").textContent = fmtTime(recSeconds); }, 1000);
+          drawWaveLoop();
+        } catch (_) { toast("Permiso de micrófono denegado"); }
+      } else { recCancelFlag = false; mediaRecorder.stop(); }
+    });
+    $("recCancelBtn").addEventListener("click", () => { if (mediaRecorder) { recCancelFlag = true; mediaRecorder.stop(); } });
+
+    async function submitComposer() {
+      const text = $("msgInput").value.trim();
+      if (stagedMedia.length) {
+        const batch = [...stagedMedia], onceFlag = stageOnce;
+        stagedMedia = []; stageOnce = false; renderStage();
+        for (let i = 0; i < batch.length; i++) {
+          const m = batch[i];
+          await pushMsg({ kind: m.kind, fileName: m.fileName || "", blob: m.blob, src: m.src, once: onceFlag, text: i === 0 ? text : "" });
+          if (m.src?.startsWith("blob:")) { try { URL.revokeObjectURL(m.src); } catch (_) {} }
+        }
+      } else if (text) await pushMsg({ kind: "text", text, replyTo: replyTarget });
+      $("msgInput").value = ""; replyTarget = null; $("replyBanner").classList.remove("open"); syncSendMic();
+    }
+    $("msgInput").addEventListener("input", syncSendMic);
+    $("msgInput").addEventListener("pointerdown", closeEmojiDrawer);
+    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitComposer(); } });
+    $("composer").addEventListener("submit", (e) => { e.preventDefault(); submitComposer(); });
+    $("cancelReplyBtn").addEventListener("click", () => { replyTarget = null; $("replyBanner").classList.remove("open"); });
+
+    function openThemeModal() {
+      const fs = Number(session?.fontSize) || 14.5, bs = Number(session?.bubbleScale) || 1;
+      $("fontSizeRange").value = String(fs); $("fontSizeVal").textContent = `${fs}px`;
+      $("bubbleSizeRange").value = String(bs); $("bubbleSizeVal").textContent = bs === 3 ? "Grande" : bs === 2 ? "Mediana" : "Normal";
+      $("prevOut").style.background = session?.outColor || "#005c4b"; $("prevIn").style.background = session?.inColor || "#16232d";
+      $("outCustomPicker").value = session?.outColor || "#005c4b"; $("inCustomPicker").value = session?.inColor || "#16232d";
+      $("outSwatches").innerHTML = OUT_COLORS.map(c => `<button type="button" class="swatch ${session?.outColor===c?"active":""}" style="background:${c}" data-out="${c}"></button>`).join("");
+      $("inSwatches").innerHTML = IN_COLORS.map(c => `<button type="button" class="swatch ${session?.inColor===c?"active":""}" style="background:${c}" data-in="${c}"></button>`).join("");
+      $("outSwatches").querySelectorAll("[data-out]").forEach(b => b.addEventListener("click", async () => {
+        session.outColor = b.dataset.out; saveSession(session);
+        await sbClient?.from("kova_room_members").upsert({ room_id: session.roomId, user_id: session.userId, out_color: session.outColor, visible: true }, { onConflict: "room_id,user_id" });
+        renderMessages(); openThemeModal();
+      }));
+      $("inSwatches").querySelectorAll("[data-in]").forEach(b => b.addEventListener("click", async () => {
+        session.inColor = b.dataset.in; saveSession(session);
+        await sbClient?.from("kova_room_members").upsert({ room_id: session.roomId, user_id: session.userId, in_color: session.inColor, visible: true }, { onConflict: "room_id,user_id" });
+        renderMessages(); openThemeModal();
+      }));
+      $("themeModal").classList.add("open");
+    }
+    $("fontSizeRange").addEventListener("input", async (e) => { if (!session) return; session.fontSize = Number(e.target.value) || 14.5; $("fontSizeVal").textContent = `${session.fontSize}px`; saveSession(session); applyTheme(); await sbClient?.from("kova_room_members").upsert({ room_id: session.roomId, user_id: session.userId, font_size: session.fontSize, visible: true }, { onConflict: "room_id,user_id" }); });
+    $("bubbleSizeRange").addEventListener("input", async (e) => { if (!session) return; session.bubbleScale = Number(e.target.value) || 1; $("bubbleSizeVal").textContent = session.bubbleScale === 3 ? "Grande" : session.bubbleScale === 2 ? "Mediana" : "Normal"; saveSession(session); applyTheme(); await sbClient?.from("kova_room_members").upsert({ room_id: session.roomId, user_id: session.userId, bubble_scale: session.bubbleScale, visible: true }, { onConflict: "room_id,user_id" }); });
+    $("wallpaperInput").addEventListener("change", async () => { const f = $("wallpaperInput").files?.[0]; if (f && session) { const blob = await compressImageBlob(f, 1280, 0.72); session.wallpaper = URL.createObjectURL(blob); saveSession(session); applyTheme(); } });
+    $("clearWallpaperBtn").addEventListener("click", () => { if (session) { session.wallpaper = ""; saveSession(session); applyTheme(); } });
+
+    $("delForMeBtn").addEventListener("click", async () => {
+      const m = messages.find(x => x.id === pendingDeleteId); if (!m || !sbClient) return;
+      m.hiddenForMe = true;
+      await sbClient.from("kova_message_states").upsert({ message_id: m.id, user_id: session.userId, hidden_for_me: true, updated_at: new Date().toISOString() }, { onConflict: "message_id,user_id" });
+      $("deleteModal").classList.remove("open"); renderMessages(); toast("Eliminado de tu vista");
+    });
+
+    $("searchToggleBtn").addEventListener("click", () => { $("chatSearchBar").classList.toggle("open"); $("chatSearchInput").focus(); });
+    $("optSearch").addEventListener("click", () => { $("menuDropdown").classList.remove("open"); $("chatSearchBar").classList.add("open"); $("chatSearchInput").focus(); });
+    $("closeChatSearchBtn").addEventListener("click", () => { $("chatSearchBar").classList.remove("open"); searchHits = []; searchIdx = -1; renderMessages(); });
+    function runSearch() { const q = $("chatSearchInput").value.trim().toLowerCase(); searchHits = q ? messages.filter(m => !m.hiddenForMe && (m.text || "").toLowerCase().includes(q)).map(m => m.id) : []; searchIdx = searchHits.length ? searchHits.length - 1 : -1; renderMessages(); }
+    $("chatSearchInput").addEventListener("input", runSearch);
+    $("prevHitBtn").addEventListener("click", () => { if (searchHits.length) { searchIdx = (searchIdx - 1 + searchHits.length) % searchHits.length; renderMessages(); } });
+    $("nextHitBtn").addEventListener("click", () => { if (searchHits.length) { searchIdx = (searchIdx + 1) % searchHits.length; renderMessages(); } });
+
+    $("themeBtn").addEventListener("click", openThemeModal);
+    $("optTheme").addEventListener("click", () => { $("menuDropdown").classList.remove("open"); openThemeModal(); });
+    $("optSync").addEventListener("click", async () => { $("menuDropdown").classList.remove("open"); await syncRoom(); toast("Sincronizado"); });
+    $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#menuDropdown") && !e.target.closest("#menuBtn")) $("menuDropdown").classList.remove("open");
+      if (!e.target.closest("#attachPop") && !e.target.closest("#clipBtn")) $("attachPop").classList.remove("open");
+      if (!e.target.closest("#reactPopover") && !e.target.closest(".msg-row")) $("reactPopover").classList.remove("open");
+    });
+    document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
+
+    $("loginSaveBtn").addEventListener("click", async () => {
+      const pass = $("loginPass").value.trim(); if (!pass) return toast("Ingresa tu contraseña");
+      if (!sbClient) initSb();
+      let roomId = session?.roomId || "";
+      const { data: authRes, error: authErr } = await sbClient.rpc("kova_verify_room_access", { p_room_id: roomId || null, p_role: "client", p_pass: pass });
+      if (authErr || !authRes) return toast("Contraseña incorrecta");
+      if (typeof authRes === "string" && authRes.length > 10) roomId = authRes;
+      if (typeof authRes === "object" && authRes?.room_id) roomId = authRes.room_id;
+      if (!roomId) { const { data: rooms } = await sbClient.from("kova_rooms").select("id").limit(1); roomId = rooms?.[0]?.id || ""; }
+      if (!roomId) return toast("No se encontró sala asociada");
+      const userId = session?.userId || (crypto.randomUUID ? crypto.randomUUID() : "client-" + Date.now());
+      saveSession({ roomId, userId, fontSize: session?.fontSize || 14.5, bubbleScale: session?.bubbleScale || 1, outColor: session?.outColor || "#005c4b", inColor: session?.inColor || "#16232d", wallpaper: session?.wallpaper || "" });
+      await sbClient.from("kova_room_members").upsert({ room_id: roomId, user_id: userId, visible: true }, { onConflict: "room_id,user_id" });
+      $("loginModal").classList.remove("open");
+      if (rtChannel) { sbClient.removeChannel(rtChannel); rtChannel = null; }
+      await syncRoom(); toast("Acceso concedido");
+    });
+    $("loginPass").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("loginSaveBtn").click(); } });
+
+    initSb();
+    session = loadSession();
+    if (!session) {
+      $("loginModal").classList.add("open");
+    } else {
+      applyTheme(); syncRoom();
+      presenceTimer = setInterval(() => sbClient?.rpc("kova_ping_client_presence", { p_room_id: session.roomId, p_online: true }), 30000);
+    }
+  </script>
+</body>
+</html>
