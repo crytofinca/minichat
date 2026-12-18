@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kova · ¿Cuánto sabes de mí?</title>
+  <style>
+    :root {
+      --bg: #0b1216;
+      --surface: #111a20;
+      --surface-2: #1c2932;
+      --border: rgba(255,255,255,0.09);
+      --text: #eef3f6;
+      --muted: #8b9ca8;
+      --accent: #00c49a;
+      --accent-dark: #06211c;
+      --rose: #ff5c8a;
+      --ok: #22c55e;
+      --bad: #f15c6d;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .scores {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      text-align: center;
+    }
+    .player-box { background: var(--surface-2); border-radius: 12px; padding: 9px; }
+    .player-box.turn { outline: 2px solid var(--accent); }
+    .player-name { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .player-pts { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .meta-pill { font-size: 11px; color: var(--muted); background: var(--surface-2); padding: 4px 10px; border-radius: 999px; }
+    .prompt { font-size: 16px; font-weight: 700; line-height: 1.4; }
+    .opts { display: flex; flex-direction: column; gap: 7px; }
+    .opt-btn {
+      width: 100%; text-align: left; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 11px 13px;
+      border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--accent); background: rgba(0,196,154,0.16); }
+    .opt-btn.hit { border-color: var(--ok); background: rgba(34,197,94,0.18); }
+    .opt-btn.miss { border-color: var(--bad); background: rgba(241,92,109,0.18); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+    .btn {
+      border: 0; background: var(--surface-2); color: var(--text);
+      padding: 9px 13px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-dark); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .banner {
+      padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      background: rgba(255,92,138,0.14); color: #ffa6c0;
+    }
+    .banner.ok { background: rgba(34,197,94,0.16); color: #86efac; }
+    .banner.bad { background: rgba(241,92,109,0.16); color: #fca5a5; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <strong id="gameTitle">🎯 ¿Cuánto sabes de mí?</strong>
+        <span class="meta-pill" id="metaInfo">Meta: 5 pts</span>
+      </div>
+      <div class="scores">
+        <div class="player-box" id="boxA">
+          <div class="player-name" id="nameA">Jugador A</div>
+          <div class="player-pts" id="scoreA">0</div>
+        </div>
+        <div class="muted">VS</div>
+        <div class="player-box" id="boxB">
+          <div class="player-name" id="nameB">Jugador B</div>
+          <div class="player-pts" id="scoreB">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="stageCard">
+      <div class="muted">Cargando partida...</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const ROLE_CFG_KEY = "kova_role_cfg_v1";
+    const ACTOR_KEY = "kova_role_actor_id";
+    const DEFAULT_SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
+    const DEFAULT_SB_SERVICE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
+
+    const qs = new URLSearchParams(location.search);
+    let sb = null;
+    let roomId = qs.get("roomId") || "";
+    let actorId = qs.get("actorId") || localStorage.getItem(ACTOR_KEY) || "";
+    let roomInfo = null;
+    let cfg = { target_score: 5, allowed_levels: ["normal","picante","caliente","loca","profunda"], allow_custom_options: true };
+    let questions = [];
+    let game = null;
+    let round = null;
+    let selectedIdx = null;
+    let busy = false;
+    let rtSub = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+
+    function notifyParent(eventName, data = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "KOVA_GAME_EVENT", event: eventName, roomId, gameId: game?.id || null, ...data }, "*");
+        }
+      } catch (_) {}
+    }
+
+    function initSb(url, key) {
+      let u = url, k = key;
+      if (!u || !k) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(ROLE_CFG_KEY) || "null");
+          u = saved?.url || DEFAULT_SB_URL;
+          k = saved?.serviceKey || DEFAULT_SB_SERVICE_KEY;
+        } catch (_) { u = DEFAULT_SB_URL; k = DEFAULT_SB_SERVICE_KEY; }
+      }
+      sb = window.supabase.createClient(u, k, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+    }
+
+    function formatPrompt(prompt) {
+      const partnerName = roomInfo?.client_display_name || roomInfo?.name || "tu pareja";
+      return String(prompt || "").replaceAll("{nombre}", partnerName);
+    }
+
+    function pickRandomQuestion(excludeId = null) {
+      const allowed = Array.isArray(cfg.allowed_levels) && cfg.allowed_levels.length ? cfg.allowed_levels : null;
+      let pool = questions.filter(q => (!allowed || allowed.includes(q.level)) && q.id !== excludeId);
+      if (!pool.length) pool = questions;
+      if (!pool.length) {
+        return {
+          id: null,
+          level: "normal",
+          prompt: "¿Cuál es el plan favorito de {nombre} para un fin de semana?",
+          options: ["Cine y cena en casa", "Salir a bailar", "Viaje improvisado", "Dormir sin alarma"]
+        };
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    async function loadContext() {
+      if (!sb || !roomId) return;
+      const [roomRes, cfgRes, qRes] = await Promise.all([
+        sb.from("kova_rooms").select("id,name,client_display_name,admin_display_name").eq("id", roomId).maybeSingle(),
+        sb.from("kova_quiz_room_config").select("*").eq("room_id", roomId).maybeSingle(),
+        sb.from("kova_quiz_questions").select("*").eq("is_active", true)
+      ]);
+      roomInfo = roomRes.data || null;
+      if (cfgRes.data) cfg = cfgRes.data;
+      questions = Array.isArray(qRes.data) ? qRes.data : [];
+    }
+
+    async function ensureActiveGame() {
+      const { data: existing } = await sb
+        .from("kova_quiz_games")
+        .select("*")
+        .eq("room_id", roomId)
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (existing) {
+        game = existing;
+      } else {
+        const nameA = roomInfo?.admin_display_name || "Admin";
+        const nameB = roomInfo?.client_display_name || roomInfo?.name || "Pareja";
+        const author = actorId || crypto.randomUUID();
+        const { data: created, error } = await sb
+          .from("kova_quiz_games")
+          .insert({
+            room_id: roomId,
+            status: "active",
+            target_score: cfg.target_score || 5,
+            player_a_id: author,
+            player_a_name: nameA,
+            player_b_name: nameB,
+            turn_author_id: author
+          })
+          .select()
+          .single();
+        if (error) throw error;
+        game = created;
+      }
+
+      // Vincular player_b_id si entra el segundo jugador
+      if (actorId && actorId !== game.player_a_id && !game.player_b_id) {
+        const { data: updated } = await sb
+          .from("kova_quiz_games")
+          .update({ player_b_id: actorId, updated_at: new Date().toISOString() })
+          .eq("id", game.id)
+          .select()
+          .single();
+        if (updated) game = updated;
+      }
+
+      await loadLatestRound();
+      if (!round && game.status === "active") {
+        await createNextRound(1);
+      }
+    }
+
+    async function loadLatestRound() {
+      const { data } = await sb
+        .from("kova_quiz_rounds")
+        .select("*")
+        .eq("game_id", game.id)
+        .order("round_number", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      round = data || null;
+      selectedIdx = null;
+    }
+
+    async function createNextRound(roundNumber) {
+      const q = pickRandomQuestion(round?.question_id || null);
+      const authorId = game.turn_author_id || game.player_a_id;
+      const guesserId = (game.player_b_id && authorId === game.player_a_id)
+        ? game.player_b_id
+        : game.player_a_id;
+
+      const { data, error } = await sb
+        .from("kova_quiz_rounds")
+        .insert({
+          game_id: game.id,
+          room_id: roomId,
+          round_number: roundNumber,
+          level: q.level || "normal",
+          question_id: q.id || null,
+          prompt_snapshot: formatPrompt(q.prompt),
+          options: q.options || [],
+          author_id: authorId,
+          guesser_id: guesserId,
+          status: "picking_author"
+        })
+        .select()
+        .single();
+      if (!error) round = data;
+    }
+
+    async function rerollQuestion() {
+      if (!round || round.status !== "picking_author" || busy) return;
+      busy = true;
+      try {
+        const q = pickRandomQuestion(round.question_id);
+        const { data } = await sb
+          .from("kova_quiz_rounds")
+          .update({
+            level: q.level || "normal",
+            question_id: q.id || null,
+            prompt_snapshot: formatPrompt(q.prompt),
+            options: q.options || []
+          })
+          .eq("id", round.id)
+          .select()
+          .single();
+        if (data) { round = data; selectedIdx = null; render(); }
+      } finally { busy = false; }
+    }
+
+    async function submitAuthorChoice() {
+      if (!round || selectedIdx === null || busy) return;
+      busy = true;
+      try {
+        const { data, error } = await sb
+          .from("kova_quiz_rounds")
+          .update({ author_choice_idx: selectedIdx, status: "waiting_guess" })
+          .eq("id", round.id)
+          .select()
+          .single();
+        if (error) throw error;
+        round = data;
+        selectedIdx = null;
+        notifyParent("TURN_ANSWERED", { roundId: round.id });
+        render();
+      } finally { busy = false; }
+    }
+
+    async function submitGuessChoice() {
+      if (!round || selectedIdx === null || busy) return;
+      busy = true;
+      try {
+        const isHit = selectedIdx === round.author_choice_idx;
+        const { data: rData, error } = await sb
+          .from("kova_quiz_rounds")
+          .update({
+            guess_choice_idx: selectedIdx,
+            is_hit: isHit,
+            status: "answered",
+            answered_at: new Date().toISOString()
+          })
+          .eq("id", round.id)
+          .select()
+          .single();
+        if (error) throw error;
+        round = rData;
+
+        // Sumar punto al adivino si acertó
+        let scoreA = game.score_a || 0;
+        let scoreB = game.score_b || 0;
+        if (isHit) {
+          if (actorId === game.player_a_id) scoreA += 1;
+          else scoreB += 1;
+        }
+
+        const finished = scoreA >= game.target_score || scoreB >= game.target_score;
+        const winnerId = finished ? (scoreA >= scoreB ? game.player_a_id : game.player_b_id) : null;
+        // Alternar turno del autor en la siguiente ronda
+        const nextAuthor = (game.turn_author_id === game.player_a_id && game.player_b_id)
+          ? game.player_b_id
+          : game.player_a_id;
+
+        const { data: gData } = await sb
+          .from("kova_quiz_games")
+          .update({
+            score_a: scoreA,
+            score_b: scoreB,
+            status: finished ? "finished" : "active",
+            winner_id: winnerId,
+            turn_author_id: nextAuthor,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", game.id)
+          .select()
+          .single();
+        if (gData) game = gData;
+
+        notifyParent(finished ? "GAME_FINISHED" : "ROUND_ANSWERED", { isHit, scoreA, scoreB });
+        render();
+      } finally { busy = false; }
+    }
+
+    async function startNextRoundOrRematch() {
+      if (busy) return;
+      busy = true;
+      try {
+        if (game.status === "finished") {
+          const { data: gData } = await sb
+            .from("kova_quiz_games")
+            .update({ status: "active", score_a: 0, score_b: 0, winner_id: null, updated_at: new Date().toISOString() })
+            .eq("id", game.id)
+            .select()
+            .single();
+          if (gData) game = gData;
+          await createNextRound(1);
+        } else {
+          await createNextRound((round?.round_number || 0) + 1);
+        }
+        render();
+      } finally { busy = false; }
+    }
+
+    function render() {
+      if (!game) return;
+      $("metaInfo").textContent = `Ronda ${round?.round_number || 1} · Meta: ${game.target_score} pts`;
+      $("nameA").textContent = game.player_a_name || "Admin";
+      $("nameB").textContent = game.player_b_name || "Pareja";
+      $("scoreA").textContent = String(game.score_a || 0);
+      $("scoreB").textContent = String(game.score_b || 0);
+      $("boxA").classList.toggle("turn", game.turn_author_id === game.player_a_id);
+      $("boxB").classList.toggle("turn", game.turn_author_id === game.player_b_id);
+
+      const card = $("stageCard");
+      if (game.status === "finished") {
+        const wonA = (game.score_a || 0) >= (game.score_b || 0);
+        card.innerHTML = `
+          <div class="banner ok">🏆 ¡Partida terminada! Ganó ${esc(wonA ? game.player_a_name : game.player_b_name)}.</div>
+          <button class="btn primary" id="nextBtn">Jugar revancha</button>
+        `;
+        $("nextBtn").onclick = startNextRoundOrRematch;
+        return;
+      }
+
+      if (!round) {
+        card.innerHTML = `<div class="muted">Sin ronda activa.</div>`;
+        return;
+      }
+
+      const opts = Array.isArray(round.options) ? round.options : [];
+      const isAuthor = actorId && actorId === round.author_id;
+
+      if (round.status === "picking_author") {
+        card.innerHTML = `
+          <div class="row">
+            <span class="meta-pill">Nivel: ${esc(round.level)}</span>
+            <button class="btn" id="rerollBtn">🎲 Otra encuesta</button>
+          </div>
+          <div class="prompt">${esc(round.prompt_snapshot)}</div>
+          <div class="muted">${isAuthor ? "Responde con honestidad; tu pareja intentará adivinarlo:" : "Esperando a que tu pareja responda su encuesta..."}</div>
+          <div class="opts">
+            ${opts.map((o, i) => `<button class="opt-btn ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${!isAuthor ? "disabled" : ""}>${esc(o)}</button>`).join("")}
+          </div>
+          ${isAuthor ? `<button class="btn primary" id="confirmAuthorBtn" ${selectedIdx === null ? "disabled" : ""}>Guardar respuesta secreta</button>` : ""}
+        `;
+        $("rerollBtn")?.addEventListener("click", rerollQuestion);
+        card.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => { selectedIdx = Number(b.dataset.idx); render(); });
+        $("confirmAuthorBtn")?.addEventListener("click", submitAuthorChoice);
+        return;
+      }
+
+      if (round.status === "waiting_guess") {
+        card.innerHTML = `
+          <div class="banner">🔒 Encuesta respondida. ¡A adivinar!</div>
+          <div class="prompt">${esc(round.prompt_snapshot)}</div>
+          <div class="muted">${isAuthor ? "Tu pareja está eligiendo qué cree que respondiste..." : "¿Qué opción eligió tu pareja?"}</div>
+          <div class="opts">
+            ${opts.map((o, i) => `<button class="opt-btn ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${isAuthor ? "disabled" : ""}>${esc(o)}</button>`).join("")}
+          </div>
+          ${!isAuthor ? `<button class="btn primary" id="confirmGuessBtn" ${selectedIdx === null ? "disabled" : ""}>Enviar adivinanza</button>` : ""}
+        `;
+        card.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => { selectedIdx = Number(b.dataset.idx); render(); });
+        $("confirmGuessBtn")?.addEventListener("click", submitGuessChoice);
+        return;
+      }
+
+      // answered
+      card.innerHTML = `
+        <div class="banner ${round.is_hit ? "ok" : "bad"}">${round.is_hit ? "✅ ¡Acertó! +1 punto" : "❌ No adivinó esta vez"}</div>
+        <div class="prompt">${esc(round.prompt_snapshot)}</div>
+        <div class="opts">
+          ${opts.map((o, i) => {
+            let cls = "";
+            if (i === round.author_choice_idx) cls = "hit";
+            else if (i === round.guess_choice_idx && !round.is_hit) cls = "miss";
+            return `<div class="opt-btn ${cls}">${esc(o)} ${i === round.author_choice_idx ? "· Real" : ""} ${i === round.guess_choice_idx ? "· Adivinanza" : ""}</div>`;
+          }).join("")}
+        </div>
+        <button class="btn primary" id="nextBtn">Siguiente ronda</button>
+      `;
+      $("nextBtn").onclick = startNextRoundOrRematch;
+    }
+
+    function subscribeRealtime() {
+      if (!sb || !roomId) return;
+      if (rtSub) sb.removeChannel(rtSub);
+      rtSub = sb.channel("kova-quiz-" + roomId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "kova_quiz_games", filter: `room_id=eq.${roomId}` }, async (p) => {
+          if (p.new) game = p.new;
+          await loadLatestRound();
+          render();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "kova_quiz_rounds", filter: `room_id=eq.${roomId}` }, (p) => {
+          if (p.new && (!round || p.new.round_number >= round.round_number)) {
+            round = p.new;
+            selectedIdx = null;
+            render();
+          }
+        })
+        .subscribe();
+    }
+
+    async function boot() {
+      if (!roomId) {
+        $("stageCard").innerHTML = `<div class="muted">Falta <code>roomId</code> en la URL o por postMessage.</div>`;
+        return;
+      }
+      initSb();
+      await loadContext();
+      await ensureActiveGame();
+      subscribeRealtime();
+      render();
+    }
+
+    window.addEventListener("message", async (ev) => {
+      const d = ev.data || {};
+      if (d.type === "KOVA_GAME_BOARD_INIT") {
+        if (d.roomId) roomId = d.roomId;
+        if (d.actorId) actorId = d.actorId;
+        initSb(d.sbUrl, d.sbKey);
+        await loadContext();
+        await ensureActiveGame();
+        subscribeRealtime();
+        render();
+      }
+    });
+
+    boot();
+  </script>
+</body>
+</html>
