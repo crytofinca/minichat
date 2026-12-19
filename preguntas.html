@@ -2,716 +2,810 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kova · Config ¿Cuánto sabes de mí?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kova · ¿Cuánto sabes de mí?</title>
   <style>
     :root {
       --bg: #0b1216;
       --surface: #111a20;
       --surface-2: #1c2932;
       --surface-3: #273742;
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255,255,255,0.09);
       --text: #eef3f6;
       --muted: #8b9ca8;
       --accent: #00c49a;
       --accent-dark: #06211c;
       --rose: #ff5c8a;
+      --ok: #22c55e;
+      --bad: #f15c6d;
       --amber: #f5b942;
-      --danger: #f15c6d;
-      --violet: #a78bfa;
-      --cyan: #38bdf8;
-      --radius: 14px;
+      --radius: 9px;
     }
-    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      margin: 0; padding: 0; width: 100%; height: 100%;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden; font-size: 12px;
     }
-    .app { max-width: 980px; margin: 0 auto; padding: 14px 14px 52px; display: flex; flex-direction: column; gap: 14px; }
+    .wrap {
+      width: 100%; max-width: 560px; margin: 0 auto;
+      padding: 5px 6px 8px; display: flex; flex-direction: column; gap: 5px;
+      min-height: 100%;
+    }
 
-    /* Header */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); flex-wrap: wrap;
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      padding: 4px 7px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-icon {
-      width: 38px; height: 38px; border-radius: 12px;
+    .top-title { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
+    .top-icon {
+      width: 20px; height: 20px; border-radius: 6px;
       background: linear-gradient(135deg, var(--accent), var(--rose));
-      display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 10px; flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .status-pill {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: rgba(0, 196, 154, 0.14); color: var(--accent); white-space: nowrap;
+    .top-title h1 {
+      margin: 0; font-size: 11px; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .status-pill.err { background: rgba(241, 92, 109, 0.16); color: #ff9aa5; }
+    .top-title p { display: none; }
+    .meta-pill {
+      font-size: 9px; font-weight: 700; color: var(--accent);
+      background: rgba(0,196,154,0.14); padding: 2px 6px; border-radius: 999px;
+      white-space: nowrap; flex-shrink: 0;
+    }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
+    .scoreboard {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center; gap: 4px;
+      padding: 3px 5px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); flex-shrink: 0;
     }
-    .tab-btn.active { background: rgba(0, 196, 154, 0.18); border-color: rgba(0, 196, 154, 0.45); color: var(--accent); }
+    .player {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      background: var(--surface-2); border-radius: 6px; padding: 3px 6px;
+      border: 1.5px solid transparent; min-width: 0;
+    }
+    .player.turn { border-color: var(--accent); }
+    .player.winner { border-color: var(--amber); }
+    .player-name {
+      font-size: 10px; color: var(--muted); font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
+    .player-pts {
+      font-size: 12px; font-weight: 900; color: var(--accent);
+      font-variant-numeric: tabular-nums; flex-shrink: 0;
+    }
+    .player-pts.zero { color: var(--muted); }
+    .player-pts.bump { animation: bump 0.4s ease; }
+    .vs { font-size: 8.5px; font-weight: 800; color: var(--muted); }
 
-    /* Cards & forms */
-    .card {
+    .stage {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px;
+      border-radius: var(--radius); padding: 6px;
+      display: flex; flex-direction: column; gap: 5px;
+      flex: 1; min-height: 0;
     }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
-    .card-sub { font-size: 12px; color: var(--muted); }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 9px 11px; border-radius: 10px; font-size: 14px;
-      font-family: inherit; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 68px; }
-
-    /* Buttons */
-    .btn {
-      border: 0; background: var(--surface-3); color: var(--text);
-      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn.primary { background: var(--accent); color: var(--accent-dark); font-weight: 700; }
-    .btn.danger { background: rgba(241, 92, 109, 0.16); color: #ff98a4; }
-    .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
-    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-
-    /* Filters & stats */
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .filter-row input[type="text"] { flex: 1; min-width: 180px; }
-    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .chip.active { background: rgba(0, 196, 154, 0.18); border-color: rgba(0, 196, 154, 0.45); color: var(--accent); }
-
+    .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .lvl-badge {
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
-      padding: 2px 8px; border-radius: 999px; display: inline-block;
+      font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px;
+      padding: 2px 6px; border-radius: 999px;
     }
-    .lvl-normal   { background: rgba(83, 189, 235, 0.16); color: #7ad7ff; }
-    .lvl-picante  { background: rgba(245, 185, 66, 0.18); color: #ffd166; }
-    .lvl-caliente { background: rgba(255, 92, 138, 0.18); color: #ff8fb0; }
-    .lvl-loca     { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
-    .lvl-profunda { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .lvl-normal { background: rgba(83,189,235,0.16); color: #7ad7ff; }
+    .lvl-picante { background: rgba(245,185,66,0.18); color: #ffd166; }
+    .lvl-caliente { background: rgba(255,92,138,0.18); color: #ff8fb0; }
+    .lvl-loca { background: rgba(167,139,250,0.18); color: #c4b5fd; }
+    .lvl-profunda { background: rgba(56,189,248,0.18); color: #7dd3fc; }
 
-    /* Question list */
-    .q-list { display: flex; flex-direction: column; gap: 8px; }
-    .q-item {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+    .prompt {
+      font-size: 12px; font-weight: 700; line-height: 1.28;
+      overflow-wrap: anywhere;
     }
-    .q-item.inactive { opacity: 0.56; }
-    .q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .q-prompt { font-size: 14px; font-weight: 600; line-height: 1.38; }
-    .q-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-    .q-opt-pill {
-      font-size: 12px; color: #d6e2ea; background: rgba(0, 0, 0, 0.28);
-      padding: 4px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);
+    .hint {
+      font-size: 10px; color: var(--muted); line-height: 1.22;
+      overflow-wrap: anywhere;
     }
-    .q-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hint strong { color: var(--text); }
 
-    /* Options editor */
-    .opts-editor { display: flex; flex-direction: column; gap: 6px; }
-    .opt-row { display: flex; gap: 6px; align-items: center; }
-    .opt-row input { flex: 1; }
+    .opts { display: flex; flex-direction: column; gap: 4px; }
+    .opt {
+      width: 100%; text-align: left; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 6px 7px;
+      border-radius: 7px; font-size: 11px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 6px; line-height: 1.22;
+      min-width: 0;
+    }
+    .opt > span:last-child:not(.tag) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .opt .dot {
+      width: 12px; height: 12px; border-radius: 50%; margin-top: 1px;
+      border: 1.5px solid var(--muted); flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .opt .dot::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+    .opt.selected { border-color: var(--accent); background: rgba(0,196,154,0.14); }
+    .opt.selected .dot { border-color: var(--accent); }
+    .opt.selected .dot::after { background: var(--accent); }
+    .opt.hit { border-color: var(--ok); background: rgba(34,197,94,0.16); }
+    .opt.hit .dot { border-color: var(--ok); }
+    .opt.hit .dot::after { background: var(--ok); }
+    .opt.miss { border-color: var(--bad); background: rgba(241,92,109,0.14); }
+    .opt.miss .dot { border-color: var(--bad); }
+    .opt.miss .dot::after { background: var(--bad); }
+    .opt:disabled { cursor: default; opacity: 0.82; }
+    .opt .tag {
+      margin-left: auto; font-size: 8px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; text-transform: uppercase; flex-shrink: 0;
+    }
+    .opt .tag.real { background: rgba(34,197,94,0.18); color: #86efac; }
+    .opt .tag.guess { background: rgba(245,185,66,0.18); color: #ffd166; }
+    .opt .tag.miss { background: rgba(241,92,109,0.18); color: #fca5a5; }
 
-    /* Checkboxes */
-    .lvl-checks { display: flex; gap: 8px; flex-wrap: wrap; }
-    .lvl-check {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
-      border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
-      font-size: 13px; cursor: pointer;
+    .btn {
+      border: 0; background: var(--surface-2); color: var(--text);
+      padding: 6px 9px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
-    .switch-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; background: var(--surface-2); border-radius: 10px; font-size: 13px;
+    .btn.primary { background: var(--accent); color: var(--accent-dark); }
+    .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 2px 6px; font-size: 9.5px; }
+    .btn.block { width: 100%; margin-top: auto; flex-shrink: 0; }
+
+    .banner {
+      padding: 5px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere;
+    }
+    .banner.wait { background: rgba(245,185,66,0.12); color: #ffd166; }
+    .banner.ok { background: rgba(34,197,94,0.16); color: #86efac; }
+    .banner.bad { background: rgba(241,92,109,0.16); color: #fca5a5; }
+    .banner.win { background: linear-gradient(135deg, rgba(245,185,66,0.22), rgba(255,92,138,0.16)); color: #ffe08a; font-size: 11.5px; }
+
+    .empty {
+      margin: auto; text-align: center; color: var(--muted);
+      font-size: 11px; padding: 10px 6px; display: flex; flex-direction: column;
+      align-items: center; gap: 6px;
+    }
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,0.12); border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
     }
 
-    /* Modal */
-    .overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: none; place-items: center; padding: 12px; z-index: 80;
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
+    .confetti {
+      position: absolute; top: -16px; width: 7px; height: 11px; border-radius: 2px;
+      animation: confettiFall var(--dur, 2s) cubic-bezier(0.3,0.7,0.4,1) var(--delay, 0s) forwards;
     }
-    .overlay.open { display: grid; }
-    .modal {
-      width: min(520px, 100%); max-height: 90dvh; display: flex; flex-direction: column;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translate3d(var(--drift, 16px), 108vh, 0) rotate(var(--rot, 240deg)); opacity: 0; }
     }
-    .modal-head {
-      padding: 12px 14px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
-    }
-    .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .modal-foot {
-      padding: 11px 14px; border-top: 1px solid var(--border);
-      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
-    }
-
-    .toast {
-      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(14px);
-      background: var(--surface-3); color: var(--text); padding: 9px 16px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 120;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .hidden { display: none !important; }
-    .empty { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <div class="brand-icon">🎯</div>
+  <div class="wrap" id="wrap">
+    <div class="top">
+      <div class="top-title">
+        <div class="top-icon">♥️</div>
         <div>
-          <h1>¿Cuánto sabes de mí? · Admin</h1>
-          <p id="roomSubtitle">CRUD de preguntas y configuración por sala</p>
+          <h1>¿Cuánto sabes de mí?</h1>
+          <p id="subInfo"></p>
         </div>
       </div>
-      <span class="status-pill" id="connPill">Conectando...</span>
+      <span class="meta-pill" id="metaInfo">R1 · 5 pts</span>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="questions">📝 Preguntas (<span id="totalCount">0</span>)</button>
-      <button class="tab-btn" data-tab="room">⚙️ Config de sala</button>
-      <button class="tab-btn" data-tab="connection">🔑 Conexión Supabase</button>
+    <div class="scoreboard" id="scoreboard">
+      <div class="player" id="boxA">
+        <span class="player-name" id="nameA">Jugador A</span>
+        <span class="player-pts zero" id="scoreA">0</span>
+      </div>
+      <div class="vs">VS</div>
+      <div class="player" id="boxB">
+        <span class="player-name" id="nameB">Jugador B</span>
+        <span class="player-pts zero" id="scoreB">0</span>
+      </div>
     </div>
 
-    <!-- TAB: PREGUNTAS (CRUD COMPLETO) -->
-    <section id="tab-questions" class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">Banco de preguntas</div>
-          <div class="card-sub">Usa <code>{nombre}</code> para insertar el nombre de perfil del chat automáticamente.</div>
-        </div>
-        <button class="btn primary" id="newQuestionBtn">+ Nueva pregunta</button>
-      </div>
-
-      <div class="filter-row">
-        <input type="text" id="searchInput" placeholder="Buscar por texto u opción..." />
-        <select id="statusFilter" style="width:auto;min-width:130px">
-          <option value="all">Todas</option>
-          <option value="active">Solo activas</option>
-          <option value="inactive">Solo ocultas</option>
-        </select>
-        <button class="btn ghost sm" id="reloadBtn">🔄 Recargar</button>
-      </div>
-
-      <div class="chip-group" id="levelChips">
-        <button class="chip active" data-lvl="all">Todos (<span id="cnt-all">0</span>)</button>
-        <button class="chip" data-lvl="normal">Normal (<span id="cnt-normal">0</span>)</button>
-        <button class="chip" data-lvl="picante">Picante (<span id="cnt-picante">0</span>)</button>
-        <button class="chip" data-lvl="caliente">Caliente (<span id="cnt-caliente">0</span>)</button>
-        <button class="chip" data-lvl="loca">Locas (<span id="cnt-loca">0</span>)</button>
-        <button class="chip" data-lvl="profunda">Profunda (<span id="cnt-profunda">0</span>)</button>
-      </div>
-
-      <div class="q-list" id="qList"></div>
-    </section>
-
-    <!-- TAB: CONFIG POR SALA -->
-    <section id="tab-room" class="card hidden">
-      <div class="card-head">
-        <div>
-          <div class="card-title">Configuración de la sala</div>
-          <div class="card-sub">Define la meta de puntos y qué niveles se permiten en esta conversación.</div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Sala (room_id)</label>
-        <select id="roomSelect"></select>
-      </div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label>Puntos para ganar (1 - 50)</label>
-          <input type="number" id="targetScoreInput" min="1" max="50" value="5" />
-        </div>
-        <div class="field">
-          <label>Permitir opciones personalizadas</label>
-          <label class="switch-row">
-            <span>El jugador puede añadir opciones extra</span>
-            <input type="checkbox" id="allowCustomOpts" checked />
-          </label>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Niveles permitidos en esta sala</label>
-        <div class="lvl-checks">
-          <label class="lvl-check"><input type="checkbox" value="normal" class="room-lvl" checked /> Normal</label>
-          <label class="lvl-check"><input type="checkbox" value="picante" class="room-lvl" checked /> Picante</label>
-          <label class="lvl-check"><input type="checkbox" value="caliente" class="room-lvl" checked /> Caliente</label>
-          <label class="lvl-check"><input type="checkbox" value="loca" class="room-lvl" checked /> Locas</label>
-          <label class="lvl-check"><input type="checkbox" value="profunda" class="room-lvl" checked /> Profunda</label>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-        <button class="btn primary" id="saveRoomCfgBtn">💾 Guardar configuración</button>
-      </div>
-    </section>
-
-    <!-- TAB: CONEXIÓN -->
-    <section id="tab-connection" class="card hidden">
-      <div class="card-head">
-        <div>
-          <div class="card-title">Credenciales Supabase</div>
-          <div class="card-sub">Comparte la misma configuración local (<code>kova_role_cfg_v1</code>) que tu Admin principal o recibe los datos por <code>postMessage</code>.</div>
-        </div>
-      </div>
-      <div class="field">
-        <label>Project URL</label>
-        <input type="text" id="sbUrlInput" />
-      </div>
-      <div class="field">
-        <label>Service Role Key</label>
-        <input type="password" id="sbKeyInput" />
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button class="btn primary" id="saveConnBtn">Guardar y reconectar</button>
-      </div>
-    </section>
-  </div>
-
-  <!-- MODAL CREAR / EDITAR PREGUNTA -->
-  <div class="overlay" id="qModal">
-    <div class="modal">
-      <div class="modal-head">
-        <span id="qModalTitle">Nueva pregunta</span>
-        <button class="btn ghost sm" id="closeModalBtn">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="grid-2">
-          <div class="field">
-            <label>Nivel</label>
-            <select id="qmLevel">
-              <option value="normal">Normal</option>
-              <option value="picante">Picante</option>
-              <option value="caliente">Caliente</option>
-              <option value="loca">Locas</option>
-              <option value="profunda">Profunda</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Estado</label>
-            <select id="qmActive">
-              <option value="true">Activa (visible en el juego)</option>
-              <option value="false">Oculta</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Pregunta (usa {nombre} para el perfil del chat)</label>
-          <textarea id="qmPrompt" placeholder="Ej: ¿Qué prefiere {nombre} de cena esta noche?"></textarea>
-        </div>
-
-        <div class="field">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <label>Opciones de respuesta (mínimo 2)</label>
-            <button type="button" class="btn sm ghost" id="addOptBtn">+ Añadir opción</button>
-          </div>
-          <div class="opts-editor" id="optsEditor"></div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn ghost" id="cancelModalBtn">Cancelar</button>
-        <button class="btn primary" id="saveQuestionBtn">Guardar pregunta</button>
-      </div>
+    <div class="stage" id="stage">
+      <div class="empty"><div class="spinner"></div><div>Cargando...</div></div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="confetti-layer" id="confettiLayer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const ROLE_CFG_KEY = "kova_role_cfg_v1";
+    const ACTOR_KEY = "kova_role_actor_id";
     const DEFAULT_SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
     const DEFAULT_SB_SERVICE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
-    const LEVELS = ["normal", "picante", "caliente", "loca", "profunda"];
-    const LEVEL_LABELS = {
-      normal: "Normal",
-      picante: "Picante",
-      caliente: "Caliente",
-      loca: "Locas",
-      profunda: "Profunda"
-    };
+    const LEVELS = ["normal","picante","caliente","loca","profunda"];
+    const LEVEL_LABELS = { normal:"Normal", picante:"Picante", caliente:"Caliente", loca:"Locas", profunda:"Profunda" };
+
+    const qs = new URLSearchParams(location.search);
+    let sb = null;
+    let roomId = qs.get("roomId") || "";
+    let actorId = qs.get("actorId") || "";
+    let roomInfo = null;
+    let cfg = { target_score: 5, allowed_levels: LEVELS, allow_custom_options: true };
+    let questions = [];
+    let game = null;
+    let round = null;
+    let selectedIdx = null;
+    let busy = false;
+    let rtSub = null;
+    let confettiTimeout = null;
+    let prevScores = { a: 0, b: 0 };
+    let bootingPromise = null;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 
-    let sb = null;
-    let questions = [];
-    let rooms = [];
-    let selectedRoomId = new URLSearchParams(location.search).get("roomId") || "";
-    let filterLevel = "all";
-    let editingId = null;
-
-    function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => t.classList.remove("show"), 2600);
-    }
-
-    function getCfg() {
+    function notifyParent(eventName, data = {}) {
       try {
-        const s = JSON.parse(localStorage.getItem(ROLE_CFG_KEY) || "null");
-        if (s?.url && s?.serviceKey) return s;
-      } catch (_) {}
-      return { url: DEFAULT_SB_URL, serviceKey: DEFAULT_SB_SERVICE_KEY };
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "KOVA_GAME_EVENT", event: eventName, roomId, gameId: game?.id || null, ...data }, "*");
+        }
+      } catch(_){}
     }
 
-    function saveCfg(url, serviceKey) {
-      localStorage.setItem(ROLE_CFG_KEY, JSON.stringify({
-        url: (url || "").trim().replace(/\/+$/, ""),
-        serviceKey: (serviceKey || "").trim()
-      }));
-    }
-
-    function initSupabase(url, key) {
-      const cfg = (url && key) ? { url, serviceKey: key } : getCfg();
-      $("sbUrlInput").value = cfg.url;
-      $("sbKeyInput").value = cfg.serviceKey;
+    function reportSize() {
       try {
-        sb = window.supabase.createClient(cfg.url, cfg.serviceKey, {
-          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-        });
-        $("connPill").textContent = "Conectado";
-        $("connPill").classList.remove("err");
-        return true;
-      } catch (e) {
-        $("connPill").textContent = "Error conexión";
-        $("connPill").classList.add("err");
+        if (!window.parent || window.parent === window) return;
+        const wrap = $("wrap");
+        const w = Math.max(320, Math.min(560, wrap?.scrollWidth || 340));
+        const h = Math.max(380, wrap?.scrollHeight || 440);
+        window.parent.postMessage({ type: "KOVA_GAME_SIZE", width: w, height: h }, "*");
+      } catch(_){}
+    }
+
+    function getActorId() {
+      if (actorId) { try { localStorage.setItem(ACTOR_KEY, actorId); } catch(_){} return actorId; }
+      try {
+        const saved = localStorage.getItem(ACTOR_KEY);
+        if (saved) { actorId = saved; return saved; }
+      } catch(_){}
+      actorId = (crypto.randomUUID && crypto.randomUUID()) || ("a-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+      try { localStorage.setItem(ACTOR_KEY, actorId); } catch(_){}
+      return actorId;
+    }
+
+    function initSb(url, key) {
+      let u = url, k = key;
+      if (!u || !k) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(ROLE_CFG_KEY) || "null");
+          u = saved?.url || DEFAULT_SB_URL;
+          k = saved?.serviceKey || DEFAULT_SB_SERVICE_KEY;
+        } catch(_) { u = DEFAULT_SB_URL; k = DEFAULT_SB_SERVICE_KEY; }
+      }
+      sb = window.supabase.createClient(u, k, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+    }
+
+    function authorNameFor(authorId) {
+      if (!game) return "tu pareja";
+      if (authorId === game.player_a_id) return game.player_a_name || "Admin";
+      if (authorId === game.player_b_id) return game.player_b_name || "Pareja";
+      return roomInfo?.client_display_name || roomInfo?.name || "tu pareja";
+    }
+
+    function formatPrompt(prompt, authorId) {
+      return String(prompt || "").replaceAll("{nombre}", authorNameFor(authorId));
+    }
+
+    function pickRandomQuestion(excludeId = null) {
+      const allowed = Array.isArray(cfg.allowed_levels) && cfg.allowed_levels.length ? cfg.allowed_levels : LEVELS;
+      let pool = questions.filter(q => allowed.includes(q.level) && q.id !== excludeId);
+      if (!pool.length) pool = questions.filter(q => allowed.includes(q.level));
+      if (!pool.length) pool = questions;
+      if (!pool.length) {
+        return {
+          id: null, level: "normal",
+          prompt: "¿Cuál es el plan favorito de {nombre} para un fin de semana?",
+          options: ["Cine y cena en casa","Salir a bailar","Viaje improvisado","Dormir sin alarma"]
+        };
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    async function loadContext() {
+      if (!sb || !roomId) return;
+      const [roomRes, cfgRes, qRes] = await Promise.all([
+        sb.from("kova_rooms").select("id,name,client_display_name,admin_display_name,admin_id").eq("id", roomId).maybeSingle(),
+        sb.from("kova_quiz_room_config").select("*").eq("room_id", roomId).maybeSingle(),
+        sb.from("kova_quiz_questions").select("*").eq("is_active", true)
+      ]);
+      roomInfo = roomRes.data || null;
+      if (cfgRes.data) cfg = cfgRes.data;
+      questions = Array.isArray(qRes.data) ? qRes.data : [];
+    }
+
+    /**
+     * Determina si el actor actual es el admin de la sala.
+     * Se apoya en roomInfo.admin_id si existe; si no, en comparación de display_name.
+     */
+    function isActorAdmin(myId) {
+      if (!roomInfo) return false;
+      if (roomInfo.admin_id) return roomInfo.admin_id === myId;
+      // Fallback: si no hay admin_id, asumimos que el admin es quien tiene admin_display_name
+      // y el actor actual no coincide con client_display_name.
+      const adminName = roomInfo.admin_display_name;
+      const clientName = roomInfo.client_display_name || roomInfo.name;
+      if (adminName && clientName && adminName !== clientName) {
+        // No podemos distinguir por id; usamos heurística: si el actor ya está guardado como
+        // player_a_id en algún juego previo, es admin. Si no, decidimos por orden de llegada
+        // pero SOLO el primero en crear el juego se queda como A.
         return false;
       }
+      return false;
     }
 
-    /* ---------------- TABS ---------------- */
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-        ["questions", "room", "connection"].forEach(t => {
-          $(`tab-${t}`).classList.toggle("hidden", btn.dataset.tab !== t);
-        });
-      });
-    });
+    async function ensureActiveGame() {
+      const myId = getActorId();
+      const nameA = roomInfo?.admin_display_name || "Admin";
+      const nameB = roomInfo?.client_display_name || roomInfo?.name || "Pareja";
 
-    /* ---------------- CONTADORES POR NIVEL ---------------- */
-    function updateLevelCounts() {
-      $("totalCount").textContent = String(questions.length);
-      $("cnt-all").textContent = String(questions.length);
-      for (const lvl of LEVELS) {
-        const el = $(`cnt-${lvl}`);
-        if (el) el.textContent = String(questions.filter(q => q.level === lvl).length);
-      }
-    }
+      // 1) Buscar juego activo existente
+      let { data: existing } = await sb
+        .from("kova_quiz_games").select("*").eq("room_id", roomId).eq("status", "active")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
 
-    /* ---------------- CRUD PREGUNTAS ---------------- */
-    async function loadQuestions() {
-      if (!sb) return;
-      const { data, error } = await sb
-        .from("kova_quiz_questions")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) {
-        $("connPill").textContent = "Error BD";
-        $("connPill").classList.add("err");
-        return toast("Error cargando preguntas: " + error.message);
-      }
-      questions = Array.isArray(data) ? data : [];
-      updateLevelCounts();
-      renderQuestions();
-    }
-
-    function renderQuestions() {
-      const q = $("searchInput").value.trim().toLowerCase();
-      const st = $("statusFilter").value;
-      const filtered = questions.filter(item => {
-        if (filterLevel !== "all" && item.level !== filterLevel) return false;
-        if (st === "active" && !item.is_active) return false;
-        if (st === "inactive" && item.is_active) return false;
-        if (q) {
-          const inPrompt = (item.prompt || "").toLowerCase().includes(q);
-          const inOpts = (Array.isArray(item.options) ? item.options : []).some(o => String(o).toLowerCase().includes(q));
-          if (!inPrompt && !inOpts) return false;
+      if (existing) {
+        // 2) Si no soy ni A ni B, intentar unirme como B (solo si B está libre)
+        if (myId !== existing.player_a_id && myId !== existing.player_b_id && !existing.player_b_id) {
+          const { data: updated } = await sb
+            .from("kova_quiz_games")
+            .update({ player_b_id: myId, player_b_name: nameB, updated_at: new Date().toISOString() })
+            .eq("id", existing.id).is("player_b_id", null).select().maybeSingle();
+          if (updated) existing = updated;
         }
-        return true;
-      });
+        game = existing;
+      } else {
+        // 3) Crear juego nuevo. El admin (si lo conocemos) es A; si no, el primero en llegar es A.
+        const adminId = roomInfo?.admin_id || null;
+        const iAmAdmin = adminId ? (myId === adminId) : true; // primer llegado = A si no hay admin_id
+        const payload = {
+          room_id: roomId, status: "active", target_score: cfg.target_score || 5,
+          player_a_id: iAmAdmin ? myId : null,
+          player_a_name: nameA,
+          player_b_id: iAmAdmin ? null : myId,
+          player_b_name: nameB,
+          turn_author_id: iAmAdmin ? myId : null
+        };
+        const { data: created, error } = await sb
+          .from("kova_quiz_games").insert(payload).select().single();
+        if (error) {
+          // Reintentar lectura por si otro lo creó en paralelo
+          const { data: retry } = await sb
+            .from("kova_quiz_games").select("*").eq("room_id", roomId).eq("status","active")
+            .order("created_at", { ascending: false }).limit(1).maybeSingle();
+          if (retry) game = retry;
+          else throw error;
+        } else {
+          game = created;
+        }
+      }
 
-      if (!filtered.length) {
-        $("qList").innerHTML = `<div class="empty">No hay preguntas que coincidan con los filtros.</div>`;
+      // 4) Si soy B y el juego aún no tiene turn_author_id, arrancar turno con A
+      if (game && !game.turn_author_id && game.player_a_id) {
+        const { data: fixed } = await sb
+          .from("kova_quiz_games")
+          .update({ turn_author_id: game.player_a_id, updated_at: new Date().toISOString() })
+          .eq("id", game.id).is("turn_author_id", null).select().maybeSingle();
+        if (fixed) game = fixed;
+      }
+
+      await loadLatestRound();
+      // Solo creamos ronda si hay turn_author_id y no existe ronda activa
+      if (!round && game.status === "active" && game.turn_author_id && getActorId() === game.turn_author_id) {
+        await rpcNextRound();
+      }
+    }
+
+    async function loadLatestRound() {
+      if (!game) { round = null; return; }
+      const { data } = await sb
+        .from("kova_quiz_rounds").select("*").eq("game_id", game.id)
+        .order("round_number", { ascending: false }).limit(1).maybeSingle();
+      round = data || null;
+      selectedIdx = null;
+    }
+
+    async function rpcNextRound() {
+      if (!game || busy) return;
+      if (game.status !== "active") return;
+      // Solo el autor del turno puede crear la siguiente ronda
+      if (game.turn_author_id && getActorId() !== game.turn_author_id) return;
+
+      busy = true;
+      try {
+        const { data, error } = await sb.rpc("kova_quiz_create_next_round", { p_game_id: game.id });
+        if (error) throw error;
+        if (data) {
+          // El RPC puede devolver la ronda o un wrapper; normalizamos
+          round = data.round || data;
+          selectedIdx = null;
+        }
+        render();
+      } catch (e) { console.error("rpcNextRound", e); }
+      finally { busy = false; }
+    }
+
+    async function rerollQuestion() {
+      if (!round || round.status !== "picking_author" || busy || getActorId() !== round.author_id) return;
+      busy = true;
+      try {
+        const q = pickRandomQuestion(round.question_id);
+        const { data, error } = await sb
+          .from("kova_quiz_rounds")
+          .update({
+            level: q.level || "normal",
+            question_id: q.id || null,
+            prompt_snapshot: formatPrompt(q.prompt, round.author_id),
+            options: q.options || []
+          })
+          .eq("id", round.id)
+          .eq("status", "picking_author") // guard atómico
+          .select().maybeSingle();
+        if (error) throw error;
+        if (data) { round = data; selectedIdx = null; render(); }
+      } finally { busy = false; }
+    }
+
+    async function submitAuthorChoice() {
+      if (!round || selectedIdx === null || busy) return;
+      if (round.status !== "picking_author") return;
+      if (getActorId() !== round.author_id) return;
+      busy = true;
+      try {
+        const { data, error } = await sb
+          .from("kova_quiz_rounds")
+          .update({ author_choice_idx: selectedIdx, status: "waiting_guess" })
+          .eq("id", round.id)
+          .eq("status", "picking_author")
+          .select().maybeSingle();
+        if (error) throw error;
+        if (!data) { busy = false; return; } // otro ya lo hizo
+        round = data; selectedIdx = null;
+        notifyParent("TURN_ANSWERED", { roundId: round.id });
+        render();
+      } finally { busy = false; }
+    }
+
+    async function submitGuessChoice() {
+      if (!round || selectedIdx === null || busy) return;
+      if (round.status !== "waiting_guess") return;
+      if (getActorId() === round.author_id) return;
+      busy = true;
+      try {
+        const isHit = selectedIdx === round.author_choice_idx;
+        const { data: rData, error } = await sb
+          .from("kova_quiz_rounds")
+          .update({
+            guess_choice_idx: selectedIdx,
+            is_hit: isHit,
+            status: "answered",
+            answered_at: new Date().toISOString()
+          })
+          .eq("id", round.id)
+          .eq("status", "waiting_guess") // guard atómico: solo una transición
+          .select().maybeSingle();
+        if (error) throw error;
+        if (!rData) { busy = false; return; } // otro ya respondió
+        round = rData;
+
+        // Releer game para puntajes frescos (evita pisar cambios)
+        const { data: fresh } = await sb
+          .from("kova_quiz_games").select("*").eq("id", game.id).maybeSingle();
+        if (fresh) game = fresh;
+
+        let scoreA = game.score_a || 0, scoreB = game.score_b || 0;
+        if (isHit) {
+          if (getActorId() === game.player_a_id) scoreA += 1;
+          else scoreB += 1;
+        }
+
+        const finished = scoreA >= game.target_score || scoreB >= game.target_score;
+        const winnerId = finished ? (scoreA >= scoreB ? game.player_a_id : game.player_b_id) : null;
+        const nextAuthor = (game.player_b_id && game.turn_author_id === game.player_a_id)
+          ? game.player_b_id : game.player_a_id;
+
+        const { data: gData } = await sb
+          .from("kova_quiz_games")
+          .update({
+            score_a: scoreA, score_b: scoreB,
+            status: finished ? "finished" : "active",
+            winner_id: winnerId,
+            turn_author_id: nextAuthor,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", game.id).select().single();
+        if (gData) game = gData;
+
+        if (isHit) triggerConfetti();
+        if (finished) {
+          await publishGameResult();
+          notifyParent("GAME_FINISHED", { winnerId, scoreA, scoreB });
+        } else {
+          notifyParent("ROUND_ANSWERED", { isHit, scoreA, scoreB });
+        }
+        render();
+      } finally { busy = false; }
+    }
+
+    async function publishGameResult() {
+      if (!game || !roomId) return;
+      if (game.chat_summary_msg_id) return;
+
+      // Claim atómico: solo uno gana el derecho a publicar
+      const claimToken = "pending-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random());
+      const { data: claimed } = await sb
+        .from("kova_quiz_games")
+        .update({ chat_summary_msg_id: claimToken })
+        .eq("id", game.id)
+        .is("chat_summary_msg_id", null)
+        .select().maybeSingle();
+      if (!claimed) return; // otro ya lo publicó
+
+      const winnerName = game.winner_id === game.player_a_id ? game.player_a_name : game.player_b_name;
+      const summary = {
+        type: "game_result", gameId: game.id, gameName: "Cuánto sabes de mí",
+        winnerId: game.winner_id, winnerName,
+        scoreA: game.score_a || 0, scoreB: game.score_b || 0,
+        playerAName: game.player_a_name || "Admin",
+        playerBName: game.player_b_name || "Pareja"
+      };
+      const { data: inserted, error } = await sb
+        .from("kova_messages")
+        .insert({ room_id: roomId, sender_id: getActorId(), kind: "text", text: JSON.stringify(summary), reactions: [] })
+        .select().single();
+      if (error || !inserted) {
+        // Liberar claim si falló el insert
+        await sb.from("kova_quiz_games").update({ chat_summary_msg_id: null }).eq("id", game.id);
+        return;
+      }
+      await sb.from("kova_quiz_games").update({ chat_summary_msg_id: inserted.id }).eq("id", game.id);
+      game.chat_summary_msg_id = inserted.id;
+    }
+
+    function triggerConfetti() {
+      const layer = $("confettiLayer"); if (!layer) return;
+      const colors = ["#00c49a","#ff5c8a","#f5b942","#a78bfa","#38bdf8","#22c55e"];
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 24; i++) {
+        const c = document.createElement("span");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "%";
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.setProperty("--dur", (1.6 + Math.random() * 0.9).toFixed(2) + "s");
+        c.style.setProperty("--delay", (Math.random() * 0.2).toFixed(2) + "s");
+        c.style.setProperty("--drift", Math.round((Math.random() - 0.5) * 100) + "px");
+        c.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 380) + "deg");
+        frag.appendChild(c);
+        setTimeout(() => c.remove(), 2800);
+      }
+      layer.appendChild(frag);
+      clearTimeout(confettiTimeout);
+      confettiTimeout = setTimeout(() => { layer.innerHTML = ""; }, 2900);
+    }
+
+    function render() {
+      if (!game) {
+        $("stage").innerHTML = `<div class="empty"><div class="spinner"></div><div>Preparando...</div></div>`;
+        reportSize();
         return;
       }
 
-      $("qList").innerHTML = filtered.map(item => {
-        const opts = Array.isArray(item.options) ? item.options : [];
-        return `
-          <div class="q-item ${item.is_active ? "" : "inactive"}" data-id="${item.id}">
-            <div class="q-top">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                <span class="lvl-badge lvl-${esc(item.level)}">${esc(LEVEL_LABELS[item.level] || item.level)}</span>
-                ${item.is_active ? "" : `<span class="lvl-badge" style="background:rgba(255,255,255,0.08);color:var(--muted)">Oculta</span>`}
-              </div>
-              <div class="q-actions">
-                <button class="btn sm ghost" data-act="toggle" data-id="${item.id}">${item.is_active ? "Ocultar" : "Activar"}</button>
-                <button class="btn sm" data-act="edit" data-id="${item.id}">✏️ Editar</button>
-                <button class="btn sm danger" data-act="delete" data-id="${item.id}">🗑️</button>
-              </div>
-            </div>
-            <div class="q-prompt">${esc(item.prompt)}</div>
-            <div class="q-opts">
-              ${opts.map(o => `<span class="q-opt-pill">${esc(o)}</span>`).join("")}
-            </div>
-          </div>
+      $("metaInfo").textContent = `R${round?.round_number || 1} · ${game.target_score} pts`;
+      $("subInfo").textContent = game.player_b_id ? "Conectados" : "Esperando...";
+
+      const sA = game.score_a || 0, sB = game.score_b || 0;
+      $("nameA").textContent = game.player_a_name || "Admin";
+      $("nameB").textContent = game.player_b_name || "Pareja";
+      const elA = $("scoreA"), elB = $("scoreB");
+      elA.textContent = String(sA); elB.textContent = String(sB);
+      elA.classList.toggle("zero", sA === 0); elB.classList.toggle("zero", sB === 0);
+      if (sA > prevScores.a) { elA.classList.add("bump"); setTimeout(() => elA.classList.remove("bump"), 420); }
+      if (sB > prevScores.b) { elB.classList.add("bump"); setTimeout(() => elB.classList.remove("bump"), 420); }
+      prevScores = { a: sA, b: sB };
+
+      const turnA = game.turn_author_id === game.player_a_id;
+      $("boxA").classList.toggle("turn", turnA && game.status === "active");
+      $("boxB").classList.toggle("turn", !turnA && game.status === "active");
+      $("boxA").classList.toggle("winner", game.status === "finished" && game.winner_id === game.player_a_id);
+      $("boxB").classList.toggle("winner", game.status === "finished" && game.winner_id === game.player_b_id);
+
+      const stage = $("stage");
+
+      if (game.status === "finished") {
+        const winnerName = game.winner_id === game.player_a_id ? game.player_a_name : game.player_b_name;
+        stage.innerHTML = `
+          <div class="banner win">🏆 Ganó <strong>${esc(winnerName)}</strong> (${game.score_a}-${game.score_b})</div>
+          <button class="btn primary block" id="rematchBtn">🔄 Revancha</button>
         `;
-      }).join("");
-
-      $("qList").querySelectorAll("[data-act]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.id;
-          const act = btn.dataset.act;
-          const item = questions.find(x => x.id === id);
-          if (!item) return;
-          if (act === "edit") openQuestionModal(item);
-          if (act === "toggle") toggleQuestionActive(item);
-          if (act === "delete") deleteQuestion(item);
-        });
-      });
-    }
-
-    function renderOptionInputs(opts = ["", "", "", ""]) {
-      const ed = $("optsEditor");
-      ed.innerHTML = opts.map((val, i) => `
-        <div class="opt-row">
-          <input type="text" class="opt-input" placeholder="Opción ${i + 1}" value="${esc(val)}" />
-          <button type="button" class="btn sm danger remove-opt-btn" title="Quitar">✕</button>
-        </div>
-      `).join("");
-      ed.querySelectorAll(".remove-opt-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (ed.querySelectorAll(".opt-row").length <= 2) return toast("Mínimo 2 opciones");
-          btn.closest(".opt-row").remove();
-        });
-      });
-    }
-
-    function openQuestionModal(item = null) {
-      editingId = item ? item.id : null;
-      $("qModalTitle").textContent = item ? "Editar pregunta" : "Nueva pregunta";
-      $("qmLevel").value = item?.level || (filterLevel !== "all" ? filterLevel : "normal");
-      $("qmActive").value = String(item ? !!item.is_active : true);
-      $("qmPrompt").value = item?.prompt || "";
-      const opts = Array.isArray(item?.options) && item.options.length ? item.options : ["", "", "", ""];
-      renderOptionInputs(opts);
-      $("qModal").classList.add("open");
-    }
-
-    function closeQuestionModal() {
-      $("qModal").classList.remove("open");
-      editingId = null;
-    }
-
-    async function saveQuestion() {
-      if (!sb) return toast("Sin conexión a Supabase");
-      const level = $("qmLevel").value;
-      const is_active = $("qmActive").value === "true";
-      const prompt = $("qmPrompt").value.trim();
-      const options = [...$("optsEditor").querySelectorAll(".opt-input")]
-        .map(i => i.value.trim())
-        .filter(Boolean);
-
-      if (!prompt) return toast("Escribe la pregunta");
-      if (options.length < 2) return toast("Añade al menos 2 opciones");
-
-      const payload = { level, is_active, prompt, options };
-      let err = null;
-      if (editingId) {
-        const res = await sb.from("kova_quiz_questions").update(payload).eq("id", editingId);
-        err = res.error;
-      } else {
-        const res = await sb.from("kova_quiz_questions").insert(payload);
-        err = res.error;
+        $("rematchBtn").onclick = rematch;
+        reportSize();
+        return;
       }
-      if (err) return toast("Error guardando: " + err.message);
 
-      toast(editingId ? "Pregunta actualizada" : "Pregunta creada");
-      closeQuestionModal();
-      await loadQuestions();
-      notifyParent("KOVA_QUIZ_CFG_SAVED", { scope: "questions" });
+      if (!round) {
+        stage.innerHTML = `<div class="empty"><div class="spinner"></div><div>Preparando ronda...</div></div>`;
+        reportSize();
+        return;
+      }
+
+      const opts = Array.isArray(round.options) ? round.options : [];
+      const myId = getActorId();
+      const isAuthor = myId === round.author_id;
+      const authorLabel = authorNameFor(round.author_id);
+      const guesserLabel = authorNameFor(round.author_id === game.player_a_id ? game.player_b_id : game.player_a_id);
+
+      if (round.status === "picking_author") {
+        stage.innerHTML = `
+          <div class="stage-top">
+            <span class="lvl-badge lvl-${esc(round.level)}">${esc(LEVEL_LABELS[round.level] || round.level)}</span>
+            ${isAuthor ? `<button class="btn ghost" id="rerollBtn">🎲 Otra</button>` : ""}
+          </div>
+          <div class="prompt">${esc(round.prompt_snapshot)}</div>
+          <div class="hint">${isAuthor ? `Tu turno · <strong>${esc(guesserLabel)}</strong> adivina.` : `Turno de <strong>${esc(authorLabel)}</strong>...`}</div>
+          <div class="opts">
+            ${opts.map((o, i) => `
+              <button class="opt ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${!isAuthor ? "disabled" : ""}>
+                <span class="dot"></span><span>${esc(o)}</span>
+              </button>`).join("")}
+          </div>
+          ${isAuthor ? `<button class="btn primary block" id="confirmAuthorBtn" ${selectedIdx === null ? "disabled" : ""}>🔒 Guardar</button>` : ""}
+        `;
+        $("rerollBtn")?.addEventListener("click", rerollQuestion);
+        stage.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => { if (isAuthor) { selectedIdx = Number(b.dataset.idx); render(); } });
+        $("confirmAuthorBtn")?.addEventListener("click", submitAuthorChoice);
+        reportSize();
+        return;
+      }
+
+      if (round.status === "waiting_guess") {
+        stage.innerHTML = `
+          <div class="banner wait">🔒 Adivina qué eligió <strong>${esc(authorLabel)}</strong></div>
+          <div class="prompt">${esc(round.prompt_snapshot)}</div>
+          <div class="opts">
+            ${opts.map((o, i) => `
+              <button class="opt ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${isAuthor ? "disabled" : ""}>
+                <span class="dot"></span><span>${esc(o)}</span>
+              </button>`).join("")}
+          </div>
+          ${!isAuthor ? `<button class="btn primary block" id="confirmGuessBtn" ${selectedIdx === null ? "disabled" : ""}>🎯 Adivinar</button>` : ""}
+        `;
+        stage.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => { if (!isAuthor) { selectedIdx = Number(b.dataset.idx); render(); } });
+        $("confirmGuessBtn")?.addEventListener("click", submitGuessChoice);
+        reportSize();
+        return;
+      }
+
+      const hit = !!round.is_hit;
+      stage.innerHTML = `
+        <div class="banner ${hit ? "ok" : "bad"}">${hit ? "✅ ¡Acertó! +1" : "❌ Falló"}</div>
+        <div class="prompt">${esc(round.prompt_snapshot)}</div>
+        <div class="opts">
+          ${opts.map((o, i) => {
+            let cls = "", tag = "";
+            if (i === round.author_choice_idx) { cls = "hit"; tag = `<span class="tag real">Real</span>`; }
+            if (i === round.guess_choice_idx) {
+              if (hit) tag = `<span class="tag guess">Ok</span>`;
+              else { cls = "miss"; tag = `<span class="tag miss">No</span>`; }
+            }
+            return `<button class="opt ${cls}" disabled><span class="dot"></span><span>${esc(o)}</span>${tag}</button>`;
+          }).join("")}
+        </div>
+        <button class="btn primary block" id="nextBtn">➡️ Siguiente</button>
+      `;
+      $("nextBtn").onclick = () => rpcNextRound();
+      reportSize();
     }
 
-    async function toggleQuestionActive(item) {
-      const { error } = await sb
-        .from("kova_quiz_questions")
-        .update({ is_active: !item.is_active })
-        .eq("id", item.id);
-      if (error) return toast("Error: " + error.message);
-      item.is_active = !item.is_active;
-      renderQuestions();
-      toast(item.is_active ? "Pregunta activada" : "Pregunta oculta");
-      notifyParent("KOVA_QUIZ_CFG_SAVED", { scope: "questions" });
-    }
-
-    async function deleteQuestion(item) {
-      if (!confirm(`¿Eliminar esta pregunta?\n\n"${item.prompt}"`)) return;
-      const { error } = await sb.from("kova_quiz_questions").delete().eq("id", item.id);
-      if (error) return toast("Error eliminando: " + error.message);
-      questions = questions.filter(x => x.id !== item.id);
-      updateLevelCounts();
-      renderQuestions();
-      toast("Pregunta eliminada");
-      notifyParent("KOVA_QUIZ_CFG_SAVED", { scope: "questions" });
-    }
-
-    /* ---------------- CONFIG POR SALA ---------------- */
-    async function loadRooms() {
-      if (!sb) return;
-      const { data, error } = await sb
-        .from("kova_rooms")
-        .select("id,name,client_username,client_display_name")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-      if (error) return;
-      rooms = Array.isArray(data) ? data : [];
-      if (!selectedRoomId && rooms.length) selectedRoomId = rooms[0].id;
-      $("roomSelect").innerHTML = rooms.map(r => {
-        const label = `${r.client_display_name || r.name}${r.client_username ? " (@" + r.client_username + ")" : ""}`;
-        return `<option value="${r.id}" ${r.id === selectedRoomId ? "selected" : ""}>${esc(label)}</option>`;
-      }).join("") || `<option value="">Sin salas activas</option>`;
-      await loadRoomConfig(selectedRoomId);
-    }
-
-    async function loadRoomConfig(roomId) {
-      if (!sb || !roomId) return;
-      const r = rooms.find(x => x.id === roomId);
-      $("roomSubtitle").textContent = r ? `Sala: ${r.client_display_name || r.name}` : "CRUD de preguntas y configuración por sala";
-      const { data } = await sb
-        .from("kova_quiz_room_config")
-        .select("*")
-        .eq("room_id", roomId)
-        .maybeSingle();
-
-      const target = data?.target_score ?? 5;
-      const allowed = Array.isArray(data?.allowed_levels) ? data.allowed_levels : LEVELS;
-      const allowCustom = data?.allow_custom_options !== false;
-
-      $("targetScoreInput").value = String(target);
-      $("allowCustomOpts").checked = allowCustom;
-      document.querySelectorAll(".room-lvl").forEach(cb => {
-        cb.checked = allowed.includes(cb.value);
-      });
-    }
-
-    async function saveRoomConfig() {
-      const roomId = $("roomSelect").value;
-      if (!sb || !roomId) return toast("Selecciona una sala");
-      const target_score = Math.max(1, Math.min(50, Number($("targetScoreInput").value) || 5));
-      const allowed_levels = [...document.querySelectorAll(".room-lvl:checked")].map(cb => cb.value);
-      const allow_custom_options = $("allowCustomOpts").checked;
-      if (!allowed_levels.length) return toast("Selecciona al menos 1 nivel");
-
-      const { error } = await sb.from("kova_quiz_room_config").upsert({
-        room_id: roomId,
-        target_score,
-        allowed_levels,
-        allow_custom_options,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "room_id" });
-
-      if (error) return toast("Error guardando config: " + error.message);
-      toast("Configuración de sala guardada");
-      notifyParent("KOVA_QUIZ_CFG_SAVED", { scope: "room_config", roomId, target_score, allowed_levels });
-    }
-
-    /* ---------------- PUENTE IFRAME (POSTMESSAGE) ---------------- */
-    function notifyParent(type, payload = {}) {
+    async function rematch() {
+      if (!game || busy) return;
+      busy = true;
       try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type, ...payload }, "*");
+        // 1) Borrar rondas viejas para que round_number reinicie y loadLatestRound no traiga basura
+        await sb.from("kova_quiz_rounds").delete().eq("game_id", game.id);
+
+        // 2) Resetear juego: turn_author_id vuelve a A, scores a 0, sin ganador ni mensaje
+        const { data: gData } = await sb
+          .from("kova_quiz_games")
+          .update({
+            status: "active",
+            score_a: 0, score_b: 0,
+            winner_id: null,
+            chat_summary_msg_id: null,
+            turn_author_id: game.player_a_id,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", game.id).select().single();
+        if (gData) game = gData;
+
+        prevScores = { a: 0, b: 0 };
+        round = null;
+        selectedIdx = null;
+
+        // 3) Solo el autor del turno (ahora A) crea la primera ronda
+        if (getActorId() === game.turn_author_id) {
+          await rpcNextRound();
         }
-      } catch (_) {}
+        render();
+      } finally { busy = false; }
+    }
+
+    function subscribeRealtime() {
+      if (!sb || !roomId) return;
+      if (rtSub) sb.removeChannel(rtSub);
+      rtSub = sb.channel("kova-quiz-" + roomId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "kova_quiz_games", filter: `room_id=eq.${roomId}` }, async (p) => {
+          if (p.new) game = p.new;
+          await loadLatestRound();
+          render();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "kova_quiz_rounds", filter: `room_id=eq.${roomId}` }, (p) => {
+          const n = p.new;
+          if (!n || !game || n.game_id !== game.id) return;
+          // Solo pisar si es ronda más nueva o cambió el status/question
+          const isNewRound = !round || n.round_number > round.round_number || n.id !== round.id;
+          const changedContent = !round || n.question_id !== round.question_id || n.status !== round.status;
+          if (isNewRound || changedContent) {
+            const prevStatus = round?.status;
+            round = n;
+            // Resetear selección solo si cambió la ronda o el prompt
+            if (isNewRound || (prevStatus === "picking_author" && n.status === "picking_author" && n.question_id !== round?.question_id)) {
+              selectedIdx = null;
+            }
+            render();
+          }
+        })
+        .subscribe();
+    }
+
+    async function boot() {
+      if (bootingPromise) return bootingPromise;
+      bootingPromise = (async () => {
+        if (!roomId) {
+          $("stage").innerHTML = `<div class="empty"><div>Falta <code>roomId</code>.</div></div>`;
+          reportSize();
+          return;
+        }
+        initSb();
+        await loadContext();
+        await ensureActiveGame();
+        subscribeRealtime();
+        render();
+      })();
+      return bootingPromise;
+    }
+
+    if (window.ResizeObserver && $("wrap")) {
+      new ResizeObserver(() => reportSize()).observe($("wrap"));
     }
 
     window.addEventListener("message", async (ev) => {
       const d = ev.data || {};
-      if (d.type === "KOVA_QUIZ_CFG_INIT") {
-        if (d.sbUrl && d.sbKey) {
-          saveCfg(d.sbUrl, d.sbKey);
-          initSupabase(d.sbUrl, d.sbKey);
-        }
-        if (d.roomId) selectedRoomId = d.roomId;
-        await Promise.all([loadQuestions(), loadRooms()]);
+      if (d.type === "KOVA_GAME_BOARD_INIT") {
+        if (d.roomId) roomId = d.roomId;
+        if (d.actorId) { actorId = d.actorId; try { localStorage.setItem(ACTOR_KEY, actorId); } catch(_){} }
+        initSb(d.sbUrl, d.sbKey);
+        // Reboot completo (no reutilizar bootingPromise viejo)
+        bootingPromise = null;
+        await loadContext();
+        await ensureActiveGame();
+        subscribeRealtime();
+        render();
       }
     });
 
-    /* ---------------- EVENTOS UI ---------------- */
-    $("newQuestionBtn").addEventListener("click", () => openQuestionModal(null));
-    $("closeModalBtn").addEventListener("click", closeQuestionModal);
-    $("cancelModalBtn").addEventListener("click", closeQuestionModal);
-    $("saveQuestionBtn").addEventListener("click", saveQuestion);
-    $("addOptBtn").addEventListener("click", () => {
-      const ed = $("optsEditor");
-      const count = ed.querySelectorAll(".opt-row").length;
-      const row = document.createElement("div");
-      row.className = "opt-row";
-      row.innerHTML = `<input type="text" class="opt-input" placeholder="Opción ${count + 1}" /><button type="button" class="btn sm danger remove-opt-btn">✕</button>`;
-      row.querySelector(".remove-opt-btn").addEventListener("click", () => {
-        if (ed.querySelectorAll(".opt-row").length <= 2) return toast("Mínimo 2 opciones");
-        row.remove();
-      });
-      ed.appendChild(row);
-    });
-
-    $("searchInput").addEventListener("input", renderQuestions);
-    $("statusFilter").addEventListener("change", renderQuestions);
-    $("reloadBtn").addEventListener("click", () => loadQuestions());
-    $("levelChips").querySelectorAll(".chip").forEach(ch => {
-      ch.addEventListener("click", () => {
-        filterLevel = ch.dataset.lvl;
-        $("levelChips").querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === ch));
-        renderQuestions();
-      });
-    });
-
-    $("roomSelect").addEventListener("change", () => {
-      selectedRoomId = $("roomSelect").value;
-      loadRoomConfig(selectedRoomId);
-    });
-    $("saveRoomCfgBtn").addEventListener("click", saveRoomConfig);
-
-    $("saveConnBtn").addEventListener("click", async () => {
-      saveCfg($("sbUrlInput").value, $("sbKeyInput").value);
-      if (initSupabase()) {
-        await Promise.all([loadQuestions(), loadRooms()]);
-        toast("Reconectado");
-      }
-    });
-
-    /* ---------------- INIT ---------------- */
-    if (initSupabase()) {
-      Promise.all([loadQuestions(), loadRooms()]);
-    }
+    boot();
   </script>
 </body>
 </html>
