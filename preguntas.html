@@ -219,6 +219,15 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    /* ============================================================
+       ⚠️⚠️⚠️  REEMPLAZA ESTE UUID CON TU ADMIN_ACTOR_ID REAL  ⚠️⚠️⚠️
+       Cómo obtenerlo:
+       1) Abre tu panel de admin en el navegador
+       2) Consola: localStorage.getItem("kova_role_actor_id")
+       3) Copia el UUID y pégalo aquí abajo.
+       ============================================================ */
+    const ADMIN_ACTOR_ID = "00000000-0000-0000-0000-000000000000";
+
     const ROLE_CFG_KEY = "kova_role_cfg_v1";
     const ACTOR_KEY = "kova_role_actor_id";
     const DEFAULT_SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
@@ -288,9 +297,12 @@
       });
     }
 
+    /* ================== ROLES: ADMIN SIEMPRE = A ================== */
+    function isAdminActor(myId) {
+      return String(myId || "").toLowerCase() === String(ADMIN_ACTOR_ID || "").toLowerCase();
+    }
     function resolveAdminId() {
-      if (!roomInfo) return null;
-      return roomInfo.admin_id || roomInfo.created_by || null;
+      return ADMIN_ACTOR_ID;
     }
 
     function authorNameFor(authorId) {
@@ -331,11 +343,12 @@
       questions = Array.isArray(qRes.data) ? qRes.data : [];
     }
 
+    /* ================== CREACIÓN / UNIÓN AL JUEGO ================== */
     async function joinOrCreateActiveGame() {
       const myId = getActorId();
+      const iAmAdmin = isAdminActor(myId);
       const nameA = roomInfo?.admin_display_name || "Admin";
       const nameB = roomInfo?.client_display_name || roomInfo?.name || "Pareja";
-      const adminId = resolveAdminId();
 
       // 1) Buscar juego activo existente
       let { data: existing } = await sb
@@ -343,8 +356,23 @@
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
 
       if (existing) {
-        // Unirme como B solo si está libre y no soy A ni B
-        if (myId !== existing.player_a_id && myId !== existing.player_b_id && !existing.player_b_id) {
+        // Si soy admin y el juego existente tiene player_a_id distinto → corregir
+        if (iAmAdmin && existing.player_a_id !== myId) {
+          const otherId = existing.player_a_id;
+          const otherName = existing.player_a_name;
+          const { data: fixed } = await sb
+            .from("kova_quiz_games")
+            .update({
+              player_a_id: myId, player_a_name: nameA,
+              player_b_id: otherId, player_b_name: otherName || nameB,
+              turn_author_id: myId,
+              updated_at: new Date().toISOString()
+            })
+            .eq("id", existing.id).select().maybeSingle();
+          if (fixed) existing = fixed;
+        }
+        // Si soy cliente y el juego tiene B libre → unirme como B
+        else if (!iAmAdmin && myId !== existing.player_a_id && myId !== existing.player_b_id && !existing.player_b_id) {
           const { data: updated } = await sb
             .from("kova_quiz_games")
             .update({ player_b_id: myId, player_b_name: nameB, updated_at: new Date().toISOString() })
@@ -355,24 +383,13 @@
         return;
       }
 
-      // 2) No hay juego. Decidir quién crea.
-      if (adminId && myId !== adminId) {
-        // Sé que NO soy admin → espero a que el admin cree el juego
-        game = null;
-        return;
-      }
-
-      // Soy admin (o no hay adminId → fallback primer llegado)
-      if (!adminId) {
-        console.warn("[Kova] admin_id y created_by son NULL en kova_rooms. Roles pueden invertirse.");
-      }
-
+      // 2) No hay juego → crear SIEMPRE con admin = A, sin importar quién entra primero
       const { data: created, error } = await sb
         .from("kova_quiz_games").insert({
           room_id: roomId, status: "active", target_score: cfg.target_score || 5,
-          player_a_id: myId, player_a_name: nameA,
-          player_b_id: null, player_b_name: nameB,
-          turn_author_id: myId
+          player_a_id: ADMIN_ACTOR_ID, player_a_name: nameA,
+          player_b_id: iAmAdmin ? null : myId, player_b_name: nameB,
+          turn_author_id: ADMIN_ACTOR_ID
         }).select().single();
 
       if (error) {
@@ -382,7 +399,7 @@
           .order("created_at", { ascending: false }).limit(1).maybeSingle();
         if (retry) {
           game = retry;
-          if (myId !== game.player_a_id && myId !== game.player_b_id && !game.player_b_id) {
+          if (!iAmAdmin && myId !== game.player_a_id && myId !== game.player_b_id && !game.player_b_id) {
             const { data: joined } = await sb
               .from("kova_quiz_games")
               .update({ player_b_id: myId, player_b_name: nameB, updated_at: new Date().toISOString() })
@@ -411,7 +428,6 @@
 
       await loadLatestRound();
 
-      // Solo el autor del turno crea la primera ronda, y solo si hay jugador B
       if (!round && game && game.status === "active" && game.turn_author_id
           && getActorId() === game.turn_author_id && game.player_b_id) {
         await rpcNextRound();
@@ -515,7 +531,6 @@
         if (!rData) return;
         round = rData;
 
-        // Releer game para puntajes frescos
         const { data: fresh } = await sb
           .from("kova_quiz_games").select("*").eq("id", game.id).maybeSingle();
         if (fresh) game = fresh;
@@ -773,7 +788,6 @@
 
           if (isNewRound || changedContent) {
             round = n;
-            // Resetear selección solo si cambió la ronda o la pregunta
             if (isNewRound || n.question_id !== prevQuestion) {
               selectedIdx = null;
             }
