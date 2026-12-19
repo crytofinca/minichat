@@ -219,15 +219,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    /* ============================================================
-       ⚠️⚠️⚠️  REEMPLAZA ESTE UUID CON TU ADMIN_ACTOR_ID REAL  ⚠️⚠️⚠️
-       Cómo obtenerlo:
-       1) Abre tu panel de admin en el navegador
-       2) Consola: localStorage.getItem("kova_role_actor_id")
-       3) Copia el UUID y pégalo aquí abajo.
-       ============================================================ 
-       */const ADMIN_ACTOR_ID = "813bcea9-e129-45a1-8c61-799477543141";
-
     const ROLE_CFG_KEY = "kova_role_cfg_v1";
     const ACTOR_KEY = "kova_role_actor_id";
     const DEFAULT_SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
@@ -236,6 +227,8 @@
     const LEVEL_LABELS = { normal:"Normal", picante:"Picante", caliente:"Caliente", loca:"Locas", profunda:"Profunda" };
 
     const qs = new URLSearchParams(location.search);
+    const isAdminFromUrl = qs.get("role") === "admin";
+
     let sb = null;
     let roomId = qs.get("roomId") || "";
     let actorId = qs.get("actorId") || "";
@@ -297,12 +290,18 @@
       });
     }
 
-    /* ================== ROLES: ADMIN SIEMPRE = A ================== */
+    /* ================== ROLES ==================
+       Admin se identifica por:
+       1) role=admin en la URL (lo pasa el panel al abrir el juego)
+       2) admin_actor_id / admin_id / created_by en kova_rooms
+       Cliente NO crea juego: solo se une o espera al admin.
+    ============================================ */
     function isAdminActor(myId) {
-      return String(myId || "").toLowerCase() === String(ADMIN_ACTOR_ID || "").toLowerCase();
-    }
-    function resolveAdminId() {
-      return ADMIN_ACTOR_ID;
+      if (isAdminFromUrl) return true;
+      if (!roomInfo) return false;
+      const adminId = roomInfo.admin_actor_id || roomInfo.admin_id || roomInfo.created_by || null;
+      if (!adminId) return false;
+      return String(myId || "").toLowerCase() === String(adminId).toLowerCase();
     }
 
     function authorNameFor(authorId) {
@@ -310,10 +309,6 @@
       if (authorId === game.player_a_id) return game.player_a_name || "Admin";
       if (authorId === game.player_b_id) return game.player_b_name || "Pareja";
       return roomInfo?.client_display_name || roomInfo?.name || "tu pareja";
-    }
-
-    function formatPrompt(prompt, authorId) {
-      return String(prompt || "").replaceAll("{nombre}", authorNameFor(authorId));
     }
 
     function pickRandomQuestion(excludeId = null) {
@@ -324,7 +319,7 @@
       if (!pool.length) {
         return {
           id: null, level: "normal",
-          prompt: "¿Cuál es el plan favorito de {nombre} para un fin de semana?",
+          prompt: "¿Cuál es el plan favorito de él/ella para un fin de semana?",
           options: ["Cine y cena en casa","Salir a bailar","Viaje improvisado","Dormir sin alarma"]
         };
       }
@@ -334,7 +329,7 @@
     async function loadContext() {
       if (!sb || !roomId) return;
       const [roomRes, cfgRes, qRes] = await Promise.all([
-        sb.from("kova_rooms").select("id,name,client_display_name,admin_display_name,admin_id,created_by").eq("id", roomId).maybeSingle(),
+        sb.from("kova_rooms").select("id,name,client_display_name,admin_display_name,admin_id,created_by,admin_actor_id").eq("id", roomId).maybeSingle(),
         sb.from("kova_quiz_room_config").select("*").eq("room_id", roomId).maybeSingle(),
         sb.from("kova_quiz_questions").select("*").eq("is_active", true)
       ]);
@@ -356,7 +351,7 @@
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
 
       if (existing) {
-        // Si soy admin y el juego existente tiene player_a_id distinto → corregir
+        // Si soy admin y el juego tiene player_a_id distinto → corregir
         if (iAmAdmin && existing.player_a_id !== myId) {
           const otherId = existing.player_a_id;
           const otherName = existing.player_a_name;
@@ -371,7 +366,7 @@
             .eq("id", existing.id).select().maybeSingle();
           if (fixed) existing = fixed;
         }
-        // Si soy cliente y el juego tiene B libre → unirme como B
+        // Si soy cliente y B está libre → unirme como B
         else if (!iAmAdmin && myId !== existing.player_a_id && myId !== existing.player_b_id && !existing.player_b_id) {
           const { data: updated } = await sb
             .from("kova_quiz_games")
@@ -383,32 +378,28 @@
         return;
       }
 
-      // 2) No hay juego → crear SIEMPRE con admin = A, sin importar quién entra primero
+      // 2) No hay juego.
+      //    - Admin → crea como A
+      //    - Cliente → NO crea, espera al admin
+      if (!iAmAdmin) {
+        game = null;
+        return;
+      }
+
       const { data: created, error } = await sb
         .from("kova_quiz_games").insert({
           room_id: roomId, status: "active", target_score: cfg.target_score || 5,
-          player_a_id: ADMIN_ACTOR_ID, player_a_name: nameA,
-          player_b_id: iAmAdmin ? null : myId, player_b_name: nameB,
-          turn_author_id: ADMIN_ACTOR_ID
+          player_a_id: myId, player_a_name: nameA,
+          player_b_id: null, player_b_name: nameB,
+          turn_author_id: myId
         }).select().single();
 
       if (error) {
-        // Otro lo creó en paralelo → releer y unirme como B si aplica
         const { data: retry } = await sb
           .from("kova_quiz_games").select("*").eq("room_id", roomId).eq("status","active")
           .order("created_at", { ascending: false }).limit(1).maybeSingle();
-        if (retry) {
-          game = retry;
-          if (!iAmAdmin && myId !== game.player_a_id && myId !== game.player_b_id && !game.player_b_id) {
-            const { data: joined } = await sb
-              .from("kova_quiz_games")
-              .update({ player_b_id: myId, player_b_name: nameB, updated_at: new Date().toISOString() })
-              .eq("id", game.id).is("player_b_id", null).select().maybeSingle();
-            if (joined) game = joined;
-          }
-        } else {
-          throw error;
-        }
+        if (retry) game = retry;
+        else throw error;
       } else {
         game = created;
       }
@@ -417,7 +408,6 @@
     async function ensureActiveGame() {
       await joinOrCreateActiveGame();
 
-      // Asegurar turn_author_id
       if (game && !game.turn_author_id && game.player_a_id) {
         const { data: fixed } = await sb
           .from("kova_quiz_games")
@@ -464,7 +454,11 @@
           selectedIdx = null;
         }
         render();
-      } catch (e) { console.error("rpcNextRound", e); }
+      } catch (e) {
+        console.error("rpcNextRound:", JSON.stringify({
+          message: e?.message, code: e?.code, details: e?.details, hint: e?.hint
+        }));
+      }
       finally { busy = false; }
     }
 
@@ -478,7 +472,7 @@
           .update({
             level: q.level || "normal",
             question_id: q.id || null,
-            prompt_snapshot: formatPrompt(q.prompt, round.author_id),
+            prompt_snapshot: q.prompt || "",
             options: q.options || []
           })
           .eq("id", round.id)
