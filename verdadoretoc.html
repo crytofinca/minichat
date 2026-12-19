@@ -232,10 +232,10 @@
       if (!sb || !roomId) return;
       const [rRes, cRes] = await Promise.all([
         sb.from("kova_rooms").select("id,name,client_display_name,admin_display_name").eq("id", roomId).maybeSingle(),
-        sb.from("kova_vr_cards").select("*").eq("is_active", true)
+        sb.from("kova_vr_cards").select("id,deck,kind,proof_type,prompt,is_active").eq("is_active", true)
       ]);
       roomInfo = rRes.data || null;
-      cards = Array.isArray(cRes.data) ? cRes.data : [];
+      cards = Array.isArray(cRes.data) ? cRes.data.filter(c => c && c.prompt) : [];
     }
 
     async function ensureGame() {
@@ -270,31 +270,31 @@
       const { data: lastTurn } = await sb
         .from("kova_vr_turns").select("*").eq("game_id", game.id)
         .order("turn_number", { ascending: false }).limit(1).maybeSingle();
-      turn = lastTurn || null;
+      turn = (lastTurn && !["completed", "skipped"].includes(lastTurn.status)) ? lastTurn : null;
       if (turn) applyNeedleAngle(turn.angle_deg || 0);
     }
 
     function pickCard(deck) {
       const pool = cards.filter(c => c.deck === deck);
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
-      const fallback = {
-        green:  { id: null, deck: "green",  kind: "truth", prompt: "¿Cuál es la fantasía más suave que nunca has contado?" },
-        red:    { id: null, deck: "red",    kind: "truth", prompt: "Sin filtro: ¿qué es lo más atrevido que has pensado hoy?" },
-        yellow: { id: null, deck: "yellow", kind: "dare",  prompt: "Haz un reto de actitud en el chat durante 15 segundos." },
-        blue:   { id: null, deck: "blue",   kind: "dare",  prompt: "Cumple el reto hot que te toca en este turno." }
-      };
-      return fallback[deck];
+      const kind = DECK_META[deck]?.kind || "truth";
+      const sameKind = cards.filter(c => c.kind === kind);
+      if (sameKind.length) return sameKind[Math.floor(Math.random() * sameKind.length)];
+      return cards[Math.floor(Math.random() * cards.length)] || null;
     }
 
     async function spinNeedle() {
       if (!game || busy || getActorId() !== game.turn_player_id) return;
-      if (turn && turn.status === "active") return;
+      if (turn && !["completed", "skipped"].includes(turn.status)) return;
+      if (!cards.length) { await loadContext(); if (!cards.length) return; }
       busy = true;
 
       const decks = ["green", "red", "blue", "yellow"];
       const deck = decks[Math.floor(Math.random() * decks.length)];
       const meta = DECK_META[deck];
       const card = pickCard(deck);
+      if (!card) { busy = false; return; }
+
       const jitter = (Math.random() * 44) - 22;
       const prevDeg = Number(turn?.angle_deg || 0);
       const targetDeg = prevDeg + 1080 + ((meta.baseDeg + jitter - (prevDeg % 360) + 360) % 360);
@@ -308,8 +308,8 @@
         .insert({
           game_id: game.id, room_id: roomId, turn_number: nextNum,
           actor_id: game.turn_player_id, validator_id: otherId,
-          deck, kind: meta.kind, proof_type: "none",
-          card_id: card.id || null, prompt_snapshot: card.prompt,
+          deck: card.deck, kind: card.kind, proof_type: card.proof_type || "text",
+          card_id: card.id, prompt_snapshot: card.prompt,
           angle_deg: targetDeg, status: "spinning"
         }).select().single();
       turn = created;
@@ -319,7 +319,7 @@
         if (!turn) { busy = false; return; }
         const { data: upd } = await sb
           .from("kova_vr_turns")
-          .update({ status: "active" })
+          .update({ status: "awaiting_proof" })
           .eq("id", turn.id).select().single();
         if (upd) turn = upd;
         await sb.from("kova_vr_games")
@@ -363,7 +363,7 @@
       $("roundNum").textContent = String(game.total_rounds || 0);
       $("doneNum").textContent = String(game.completed_count || 0);
 
-      const showCard = !!(turn && turn.status === "active");
+      const showCard = !!(turn && ["awaiting_proof", "awaiting_review"].includes(turn.status));
       $("stage").classList.toggle("has-card", showCard);
       $("spinBtn").disabled = busy || showCard || !isTurnPlayer;
 
@@ -410,7 +410,7 @@
         .on("postgres_changes", { event: "*", schema: "public", table: "kova_vr_turns", filter: `room_id=eq.${roomId}` }, (p) => {
           const n = p.new;
           if (!n || !game || n.game_id !== game.id) return;
-          if (n.status === "completed" || n.status === "skipped") {
+          if (["completed", "skipped"].includes(n.status)) {
             turn = null;
           } else {
             turn = n;
