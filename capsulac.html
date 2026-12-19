@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kova · Cápsula del Tiempo</title>
+  <style>
+    :root {
+      --bg: #0b1216;
+      --surface: #111a20;
+      --surface-2: #19252e;
+      --surface-3: #233440;
+      --border: rgba(255,255,255,0.09);
+      --text: #eef3f6;
+      --muted: #8b9ca8;
+      --accent: #00c49a;
+      --accent-dark: #06211c;
+      --danger: #f15c6d;
+      --warn: #f5b942;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      background: radial-gradient(circle at top, #13222b 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .wrap { max-width: 580px; margin: 0 auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: rgba(17, 26, 32, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 3px; border-radius: 10px; }
+    .tab {
+      border: 0; border-radius: 8px; padding: 7px 11px; background: transparent;
+      color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: var(--accent-dark); }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .hidden { display: none !important; }
+
+    .seg-kind { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .kind-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .kind-btn.active { border-color: var(--accent); background: rgba(0,196,154,0.16); color: #7ef2d4; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+    input, textarea, select {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 68px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-file { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; background: var(--surface-2); color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn.primary { background: var(--accent); color: var(--accent-dark); }
+    .btn.rec { background: rgba(241,92,109,0.22); color: #fda4af; border: 1px solid rgba(241,92,109,0.45); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .cap-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+    }
+    .cap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cap-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text);
+    }
+    .timer {
+      font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 900;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(0,196,154,0.16); color: #7ef2d4; border: 1px solid rgba(0,196,154,0.32);
+    }
+    .timer.closed { background: rgba(241,92,109,0.16); color: #fca5a5; border-color: rgba(241,92,109,0.32); }
+    .timer.unlocked { background: rgba(83,189,235,0.16); color: #7dd3fc; border-color: rgba(83,189,235,0.32); }
+
+    .hint-box {
+      background: rgba(0,0,0,0.22); border-left: 3px solid var(--warn);
+      padding: 7px 10px; border-radius: 8px; font-size: 12px; color: #e2ecf2; word-break: break-word;
+    }
+
+    .vault-box {
+      position: relative; border-radius: 12px; overflow: hidden;
+      background: #070d11; border: 1px solid var(--border); min-height: 168px;
+      display: grid; place-items: center;
+    }
+    .vault-box img { width: 100%; max-height: 270px; object-fit: cover; display: block; transition: filter 0.35s ease, transform 0.35s ease; }
+    .vault-box img.blurred { filter: blur(26px) saturate(1.25); transform: scale(1.14); }
+    .vault-stamp {
+      position: absolute; bottom: 8px; left: 8px; z-index: 2;
+      background: rgba(11,18,22,0.82); border: 1px solid rgba(255,255,255,0.14);
+      padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fde047;
+    }
+    .phrase-blur { filter: blur(8px); user-select: none; padding: 20px 14px; font-size: 15px; font-weight: 800; text-align: center; color: #cbd5e1; }
+    .phrase-clear { padding: 18px 14px; font-size: 15px; font-weight: 800; text-align: center; color: #7ef2d4; word-break: break-word; }
+
+    .reveal-card {
+      background: rgba(245,185,66,0.1); border: 1px solid rgba(245,185,66,0.3);
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .unlock-row { display: flex; gap: 7px; }
+    .unlock-row input { flex: 1; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(16px);
+      background: var(--surface-3); color: var(--text); padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty { text-align: center; color: var(--muted); padding: 26px 12px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-title">⏳ Cápsula del Tiempo</div>
+        <div class="brand-sub" id="cfgSub">Sincronizando reloj UTC…</div>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabList">Cápsulas</button>
+        <button type="button" class="tab" id="tabCreate">+ Sellar</button>
+      </div>
+    </header>
+
+    <section class="panel hidden" id="createPanel">
+      <div class="seg-kind" id="kindSeg">
+        <button type="button" class="kind-btn active" data-kind="phrase">💬 Frase</button>
+        <button type="button" class="kind-btn" data-kind="photo">🖼️ Foto</button>
+        <button type="button" class="kind-btn" data-kind="audio">🎤 Audio</button>
+      </div>
+
+      <div class="field" id="phraseField">
+        <label><span>Frase secreta</span></label>
+        <textarea id="secretPhrase" placeholder="Escribe algo que te dé vergüenza decir en voz alta…"></textarea>
+      </div>
+
+      <div class="field hidden" id="mediaField">
+        <label><span>Archivo secreto</span><span id="recStatus"></span></label>
+        <div class="row-file">
+          <input type="file" id="secretFile" accept="image/*,audio/*" />
+          <button type="button" class="btn" id="recAudioBtn" style="flex:0 0 auto">🎤 Grabar</button>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label><span>Clave secreta</span></label>
+          <input id="secretKey" type="text" placeholder="Sin tildes ni mayúsculas" />
+        </div>
+        <div class="field">
+          <label><span>Tiempo antes de cerrar</span></label>
+          <select id="durationSec">
+            <option value="120">2 minutos</option>
+            <option value="300">5 minutos</option>
+            <option value="900">15 minutos</option>
+            <option value="1800">30 minutos</option>
+            <option value="3600" selected>1 hora</option>
+            <option value="21600">6 horas</option>
+            <option value="86400">24 horas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span>Pista (texto libre)</span><span id="hintCount">0 / 500</span></label>
+        <textarea id="hintText" maxlength="500" placeholder="Deja una pista para ayudar (máx. 500 caracteres)…"></textarea>
+      </div>
+
+      <button type="button" class="btn primary" id="createBtn">🔒 Sellar cápsula en UTC</button>
+    </section>
+
+    <div class="list" id="capsulesList">
+      <div class="empty">Cargando cápsulas…</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
+    const SB_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
+    const STORAGE_BUCKET = "kova-media";
+    const ACTOR_KEY = "kova_role_actor_id";
+
+    const qs = new URLSearchParams(location.search);
+    const roomId = qs.get("roomId") || "";
+    const actorId = qs.get("actorId") || localStorage.getItem(ACTOR_KEY) || ("cap-" + Math.random().toString(36).slice(2, 10));
+    const creatorRole = qs.get("role") === "admin" ? "admin" : "client";
+
+    const sb = window.supabase.createClient(SB_URL, SB_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+
+    let selectedKind = "phrase";
+    let roomCfg = { max_attempts: 5, default_duration_sec: 3600 };
+    let capsules = [];
+    let clockOffsetMs = 0;
+    let recordedAudioFile = null;
+    let mediaRec = null, recChunks = [];
+    const signedCache = new Map();
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function normalizeKey(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function serverNowMs() { return Date.now() + clockOffsetMs; }
+    function fmtLeft(ms) {
+      if (ms <= 0) return "00:00";
+      const s = Math.floor(ms / 1000);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return h > 0
+        ? `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`
+        : `${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+    }
+
+    async function getSignedUrl(path) {
+      if (!path) return "";
+      if (signedCache.has(path)) return signedCache.get(path);
+      const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(path, 900);
+      const url = data?.signedUrl || "";
+      if (url) signedCache.set(path, url);
+      return url;
+    }
+
+    async function syncClock() {
+      const { data } = await sb.rpc("kova_utc_now");
+      if (data) clockOffsetMs = new Date(data).getTime() - Date.now();
+    }
+
+    async function loadConfig() {
+      if (!roomId) return;
+      const { data } = await sb.from("kova_capsule_room_config")
+        .select("max_attempts,default_duration_sec").eq("room_id", roomId).maybeSingle();
+      if (data) roomCfg = data;
+      $("durationSec").value = String(roomCfg.default_duration_sec || 3600);
+      $("cfgSub").textContent = `Intentos admin: ${roomCfg.max_attempts} · Reloj UTC sincronizado`;
+    }
+
+    async function expireDueCapsules() {
+      const nowIso = new Date(serverNowMs()).toISOString();
+      await sb.from("kova_time_capsules")
+        .update({ status: "expired", closed_at: nowIso })
+        .eq("room_id", roomId)
+        .eq("status", "active")
+        .lte("expires_at", nowIso);
+    }
+
+    async function loadCapsules() {
+      if (!roomId) {
+        $("capsulesList").innerHTML = `<div class="empty">Falta <code>roomId</code> en la URL.</div>`;
+        return;
+      }
+      await syncClock();
+      await expireDueCapsules();
+      const { data, error } = await sb.from("kova_time_capsules")
+        .select("*").eq("room_id", roomId).order("created_at", { ascending: false });
+      if (error) return toast("Error cargando cápsulas");
+      capsules = Array.isArray(data) ? data : [];
+      await renderCapsules();
+    }
+
+    async function renderCapsules() {
+      const box = $("capsulesList");
+      if (!capsules.length) {
+        box.innerHTML = `<div class="empty">No hay cápsulas aún. Toca <strong>+ Sellar</strong> para crear la primera.</div>`;
+        return;
+      }
+
+      const cards = await Promise.all(capsules.map(async (c) => {
+        const isClosed = c.status !== "active";
+        const mediaUrl = c.secret_media_path ? await getSignedUrl(c.secret_media_path) : "";
+
+        let vaultHtml = "";
+        if (c.secret_kind === "photo") {
+          vaultHtml = mediaUrl
+            ? `<div class="vault-box"><img src="${esc(mediaUrl)}" class="${isClosed ? "" : "blurred"}" alt="capsula" /><span class="vault-stamp">${isClosed ? "FOTO REVELADA" : "FOTO BORROSA"}</span></div>`
+            : `<div class="vault-box" style="color:var(--muted)">Sin foto</div>`;
+        } else if (c.secret_kind === "audio") {
+          vaultHtml = isClosed && mediaUrl
+            ? `<div class="vault-box" style="padding:14px"><audio src="${esc(mediaUrl)}" controls style="width:100%"></audio></div>`
+            : `<div class="vault-box" style="color:var(--muted)">${isClosed ? "Audio no disponible" : "🔒 Audio sellado hasta abrir o cerrar"}</div>`;
+        } else {
+          vaultHtml = `<div class="vault-box"><div class="${isClosed ? "phrase-clear" : "phrase-blur"}">${esc(isClosed ? (c.secret_phrase || "") : "Frase secreta oculta")}</div></div>`;
+        }
+
+        const statusBadge = c.status === "unlocked" ? "🔓 Abierta"
+          : c.status === "locked_attempts" ? "🔒 Cerrada por intentos"
+          : c.status === "expired" ? "⌛ Expirada"
+          : "⏳ Activa";
+
+        const timerCls = c.status === "unlocked" ? "unlocked" : (isClosed ? "closed" : "");
+
+        const actionHtml = isClosed
+          ? `<div class="reveal-card">
+               <div><strong>${statusBadge}</strong> · Clave revelada: <strong>${esc(c.secret_key)}</strong></div>
+               ${c.secret_kind !== "phrase" && c.secret_phrase ? `<div>Nota: ${esc(c.secret_phrase)}</div>` : ""}
+             </div>`
+          : `<div class="unlock-row">
+               <input type="text" data-guess="${c.id}" placeholder="Escribe la clave (sin tildes ni mayúsculas)…" />
+               <button type="button" class="btn primary" data-unlock="${c.id}">Abrir</button>
+             </div>`;
+
+        return `
+          <article class="cap-card" data-id="${c.id}">
+            <div class="cap-head">
+              <div class="cap-meta">
+                <span class="badge">${esc(c.creator_role)}</span>
+                <span>Intentos: <strong>${c.attempts_used}/${c.max_attempts}</strong></span>
+              </div>
+              <span class="timer ${timerCls}" data-timer="${c.expires_at}" data-closed="${isClosed ? "1" : "0"}">${isClosed ? statusBadge : "--:--"}</span>
+            </div>
+            <div class="hint-box">💡 Pista: ${esc(c.hint_text || "Sin pista")}</div>
+            ${vaultHtml}
+            ${actionHtml}
+          </article>
+        `;
+      }));
+
+      box.innerHTML = cards.join("");
+
+      box.querySelectorAll("[data-unlock]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.unlock;
+          const cap = capsules.find((x) => x.id === id);
+          const inp = box.querySelector(`[data-guess="${id}"]`);
+          const guess = (inp?.value || "").trim();
+          if (!cap || !guess) return;
+
+          btn.disabled = true;
+          try {
+            await syncClock();
+            const nowIso = new Date(serverNowMs()).toISOString();
+            if (new Date(cap.expires_at).getTime() <= serverNowMs()) {
+              await sb.from("kova_time_capsules").update({ status: "expired", closed_at: nowIso }).eq("id", id);
+              toast("El tiempo llegó a cero. Clave revelada.");
+              await loadCapsules();
+              return;
+            }
+
+            if (normalizeKey(guess) === normalizeKey(cap.secret_key)) {
+              await sb.from("kova_time_capsules").update({ status: "unlocked", closed_at: nowIso }).eq("id", id);
+              toast("¡Clave correcta!");
+            } else {
+              const nextAttempts = (cap.attempts_used || 0) + 1;
+              const locked = nextAttempts >= (cap.max_attempts || 5);
+              await sb.from("kova_time_capsules").update({
+                attempts_used: nextAttempts,
+                status: locked ? "locked_attempts" : "active",
+                closed_at: locked ? nowIso : null
+              }).eq("id", id);
+              toast(locked ? "Se agotaron los intentos. Clave revelada." : `Clave incorrecta (${nextAttempts}/${cap.max_attempts})`);
+            }
+            await loadCapsules();
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      tickTimers();
+    }
+
+    function tickTimers() {
+      const now = serverNowMs();
+      let needSync = false;
+      document.querySelectorAll("[data-timer]").forEach((el) => {
+        if (el.dataset.closed === "1") return;
+        const left = new Date(el.dataset.timer).getTime() - now;
+        if (left <= 0) {
+          el.textContent = "00:00";
+          el.classList.add("closed");
+          needSync = true;
+        } else {
+          el.textContent = fmtLeft(left);
+        }
+      });
+      if (needSync && !tickTimers._busy) {
+        tickTimers._busy = true;
+        loadCapsules().finally(() => { tickTimers._busy = false; });
+      }
+    }
+
+    function setKind(kind) {
+      selectedKind = kind;
+      document.querySelectorAll(".kind-btn").forEach((b) => b.classList.toggle("active", b.dataset.kind === kind));
+      $("phraseField").classList.toggle("hidden", kind !== "phrase");
+      $("mediaField").classList.toggle("hidden", kind === "phrase");
+      $("secretFile").accept = kind === "photo" ? "image/*" : "audio/*";
+    }
+
+    document.querySelectorAll(".kind-btn").forEach((b) => b.addEventListener("click", () => setKind(b.dataset.kind)));
+    $("tabList").onclick = () => { $("tabList").classList.add("active"); $("tabCreate").classList.remove("active"); $("createPanel").classList.add("hidden"); };
+    $("tabCreate").onclick = () => { $("tabCreate").classList.add("active"); $("tabList").classList.remove("active"); $("createPanel").classList.remove("hidden"); };
+    $("hintText").addEventListener("input", () => { $("hintCount").textContent = `${$("hintText").value.length} / 500`; });
+
+    $("recAudioBtn").onclick = async () => {
+      if (mediaRec && mediaRec.state !== "inactive") { mediaRec.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRec = new MediaRecorder(stream);
+        mediaRec.ondataavailable = (e) => { if (e.data?.size) recChunks.push(e.data); };
+        mediaRec.onstop = () => {
+          const blob = new Blob(recChunks, { type: mediaRec?.mimeType || "audio/webm" });
+          recordedAudioFile = new File([blob], "capsula_audio.webm", { type: blob.type });
+          $("recStatus").textContent = "Audio listo";
+          $("recAudioBtn").classList.remove("rec");
+          $("recAudioBtn").textContent = "🎤 Grabar";
+          stream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRec.start();
+        $("recAudioBtn").classList.add("rec");
+        $("recAudioBtn").textContent = "⏹ Detener";
+        $("recStatus").textContent = "Grabando…";
+      } catch (_) { toast("Sin permiso de micrófono"); }
+    };
+
+    $("createBtn").onclick = async () => {
+      if (!roomId) return toast("Falta roomId");
+      const key = $("secretKey").value.trim();
+      const hint = $("hintText").value.trim().slice(0, 500);
+      const phrase = $("secretPhrase").value.trim();
+      const file = $("secretFile").files?.[0] || (selectedKind === "audio" ? recordedAudioFile : null);
+      const durSec = Math.max(30, Number($("durationSec").value || roomCfg.default_duration_sec || 3600));
+
+      if (!key) return toast("Pon una clave");
+      if (selectedKind === "phrase" && !phrase) return toast("Escribe la frase secreta");
+      if ((selectedKind === "photo" || selectedKind === "audio") && !file) return toast("Selecciona o graba un archivo");
+
+      $("createBtn").disabled = true;
+      try {
+        let mediaPath = null;
+        if (file) {
+          const ext = (file.name || (selectedKind === "photo" ? "jpg" : "webm")).split(".").pop().toLowerCase();
+          mediaPath = `${roomId}/cap_${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+          const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(mediaPath, file, { upsert: false });
+          if (upErr) throw upErr;
+        }
+
+        await syncClock();
+        const expiresAt = new Date(serverNowMs() + durSec * 1000).toISOString();
+
+        const { error } = await sb.from("kova_time_capsules").insert({
+          room_id: roomId,
+          creator_id: actorId,
+          creator_role: creatorRole,
+          secret_kind: selectedKind,
+          secret_phrase: phrase || null,
+          secret_media_path: mediaPath,
+          secret_key: key,
+          hint_text: hint,
+          max_attempts: roomCfg.max_attempts,
+          attempts_used: 0,
+          status: "active",
+          expires_at: expiresAt
+        });
+        if (error) throw error;
+
+        $("secretPhrase").value = "";
+        $("secretKey").value = "";
+        $("hintText").value = "";
+        $("hintCount").textContent = "0 / 500";
+        $("secretFile").value = "";
+        recordedAudioFile = null;
+        $("recStatus").textContent = "";
+        $("tabList").click();
+        toast("Cápsula sellada");
+        await loadCapsules();
+      } catch (e) {
+        toast("Error: " + (e?.message || e));
+      } finally {
+        $("createBtn").disabled = false;
+      }
+    };
+
+    if (roomId) {
+      sb.channel("kova-capsules-" + roomId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "kova_time_capsules", filter: `room_id=eq.${roomId}` }, () => loadCapsules())
+        .on("postgres_changes", { event: "*", schema: "public", table: "kova_capsule_room_config", filter: `room_id=eq.${roomId}` }, () => loadConfig())
+        .subscribe();
+    }
+
+    setInterval(tickTimers, 1000);
+    loadConfig().then(loadCapsules);
+  </script>
+</body>
+</html>
