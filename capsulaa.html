@@ -1,658 +1,542 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Kova · Cápsula del Tiempo</title>
-  <style>
-    :root {
-      --bg: #0b1216;
-      --surface: #111a20;
-      --surface-2: #19252e;
-      --surface-3: #233440;
-      --border: rgba(255,255,255,0.09);
-      --text: #eef3f6;
-      --muted: #8b9ca8;
-      --accent: #00c49a;
-      --accent-dark: #06211c;
-      --danger: #f15c6d;
-      --warn: #f5b942;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; min-height: 100dvh;
-      background: radial-gradient(circle at top, #13222b 0%, var(--bg) 62%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px;
-    }
-    .wrap { max-width: 580px; margin: 0 auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Kova Admin · Cápsulas del Tiempo</title>
+<style>
+:root{
+  --bg:#0b1216;--surface:#111a20;--surface-2:#19252e;--surface-3:#233440;
+  --border:rgba(255,255,255,.09);--border-strong:rgba(0,196,154,.36);
+  --text:#eef3f6;--muted:#8b9ca8;--accent:#00c49a;--accent-dark:#06211c;
+  --danger:#f15c6d;--warn:#f5b942;--radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100dvh;background:radial-gradient(circle at top,#13222b 0%,var(--bg) 62%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 
-    .top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      background: rgba(17, 26, 32, 0.92); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px;
-    }
-    .brand { display: flex; flex-direction: column; gap: 2px; }
-    .brand-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(17,26,32,.92);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px}
+.brand-sub{font-size:11px;color:var(--muted)}
+.top-actions{display:flex;gap:6px;flex-wrap:wrap}
 
-    .tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 3px; border-radius: 10px; }
-    .tab {
-      border: 0; border-radius: 8px; padding: 7px 11px; background: transparent;
-      color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .tab.active { background: var(--accent); color: var(--accent-dark); }
+.btn{border:0;border-radius:10px;padding:9px 13px;font-size:12.5px;font-weight:800;cursor:pointer;background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s ease}
+.btn:hover{background:var(--surface-3)}
+.btn.primary{background:var(--accent);color:var(--accent-dark)}
+.btn.danger{background:rgba(241,92,109,.18);color:#fda4af;border:1px solid rgba(241,92,109,.42)}
+.btn.small{padding:6px 10px;font-size:11.5px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .hidden { display: none !important; }
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:60px}
 
-    .seg-kind { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .kind-btn {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .kind-btn.active { border-color: var(--accent); background: rgba(0,196,154,0.16); color: #7ef2d4; }
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.stat-lbl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-val{font-size:19px;font-weight:800;color:var(--text)}
+.stat-val.green{color:#7ef2d4}
+.stat-val.blue{color:#7dd3fc}
+.stat-val.red{color:#fca5a5}
+.stat-val.yellow{color:#fde047}
 
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
-    input, textarea, select {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit; outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 68px; }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .row-file { display: flex; gap: 8px; align-items: center; }
+.list{display:flex;flex-direction:column;gap:10px}
+.cap-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.cap-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cap-meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.badge{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text)}
+.badge.active{background:rgba(0,196,154,.16);color:#7ef2d4;border:1px solid rgba(0,196,154,.32)}
+.badge.unlocked{background:rgba(83,189,235,.16);color:#7dd3fc;border:1px solid rgba(83,189,235,.32)}
+.badge.expired{background:rgba(139,156,168,.16);color:#94a3b8;border:1px solid rgba(139,156,168,.32)}
+.badge.locked_attempts{background:rgba(241,92,109,.16);color:#fca5a5;border:1px solid rgba(241,92,109,.32)}
+.badge.role-admin{background:rgba(245,185,66,.16);color:#fde047;border:1px solid rgba(245,185,66,.32)}
+.badge.role-client{background:rgba(0,196,154,.16);color:#7ef2d4;border:1px solid rgba(0,196,154,.32)}
 
-    .btn {
-      border: 0; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 800;
-      cursor: pointer; background: var(--surface-2); color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn:hover { background: var(--surface-3); }
-    .btn.primary { background: var(--accent); color: var(--accent-dark); }
-    .btn.rec { background: rgba(241,92,109,0.22); color: #fda4af; border: 1px solid rgba(241,92,109,0.45); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.timer{font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:rgba(0,196,154,.16);color:#7ef2d4;border:1px solid rgba(0,196,154,.32)}
+.timer.closed{background:rgba(241,92,109,.16);color:#fca5a5;border-color:rgba(241,92,109,.32)}
+.timer.unlocked{background:rgba(83,189,235,.16);color:#7dd3fc;border-color:rgba(83,189,235,.32)}
 
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .cap-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px; display: flex; flex-direction: column; gap: 9px;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.28);
-    }
-    .cap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .cap-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
-    .badge {
-      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      background: var(--surface-2); color: var(--text);
-    }
-    .timer {
-      font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 900;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(0,196,154,0.16); color: #7ef2d4; border: 1px solid rgba(0,196,154,0.32);
-    }
-    .timer.closed { background: rgba(241,92,109,0.16); color: #fca5a5; border-color: rgba(241,92,109,0.32); }
-    .timer.unlocked { background: rgba(83,189,235,0.16); color: #7dd3fc; border-color: rgba(83,189,235,0.32); }
+.secret-box{background:rgba(0,0,0,.24);border-left:3px solid var(--accent);padding:9px 11px;border-radius:8px;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+.secret-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.secret-row .lbl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;min-width:60px}
+.secret-row .val{font-weight:700;color:var(--text);word-break:break-word}
+.secret-row .val.key{color:#fde047;font-family:ui-monospace,monospace}
 
-    .hint-box {
-      background: rgba(0,0,0,0.22); border-left: 3px solid var(--warn);
-      padding: 7px 10px; border-radius: 8px; font-size: 12px; color: #e2ecf2; word-break: break-word;
-    }
+.media-box{background:#070d11;border:1px solid var(--border);border-radius:12px;overflow:hidden;display:grid;place-items:center;min-height:140px;max-height:320px}
+.media-box img{width:100%;max-height:320px;object-fit:contain;display:block}
+.media-box audio{width:100%;padding:12px}
 
-    .vault-box {
-      position: relative; border-radius: 12px; overflow: hidden;
-      background: #070d11; border: 1px solid var(--border); min-height: 168px;
-      display: grid; place-items: center;
-    }
-    .vault-box img { width: 100%; max-height: 270px; object-fit: cover; display: block; transition: filter 0.35s ease, transform 0.35s ease; }
-    .vault-box img.blurred { filter: blur(26px) saturate(1.25); transform: scale(1.14); }
-    .vault-stamp {
-      position: absolute; bottom: 8px; left: 8px; z-index: 2;
-      background: rgba(11,18,22,0.82); border: 1px solid rgba(255,255,255,0.14);
-      padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fde047;
-    }
-    .phrase-blur { filter: blur(8px); user-select: none; padding: 20px 14px; font-size: 15px; font-weight: 800; text-align: center; color: #cbd5e1; }
-    .phrase-clear { padding: 18px 14px; font-size: 15px; font-weight: 800; text-align: center; color: #7ef2d4; word-break: break-word; }
-    .expired-box { padding: 26px 14px; text-align: center; color: #fca5a5; font-weight: 800; font-size: 13px; }
+.cap-actions{display:flex;gap:6px;flex-wrap:wrap}
+.hint-box{background:rgba(0,0,0,.22);border-left:3px solid var(--warn);padding:7px 10px;border-radius:8px;font-size:12px;color:#e2ecf2;word-break:break-word}
+.empty{text-align:center;color:var(--muted);padding:26px 12px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
 
-    .reveal-card {
-      background: rgba(245,185,66,0.1); border: 1px solid rgba(245,185,66,0.3);
-      border-radius: 10px; padding: 9px 11px; font-size: 12px; display: flex; flex-direction: column; gap: 4px;
-    }
-    .unlock-row { display: flex; gap: 7px; }
-    .unlock-row input { flex: 1; }
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:none;place-items:center;padding:14px;z-index:90}
+.overlay.open{display:grid}
+.modal{width:min(560px,100%);max-height:90dvh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.modal-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;background:var(--surface-2)}
+.modal-body{padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.modal-foot{padding:10px 14px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:var(--surface-2)}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:16px}
+.icon-btn:hover{background:var(--surface-3);color:var(--text)}
 
-    .toast {
-      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(16px);
-      background: var(--surface-3); color: var(--text); padding: 9px 16px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 99;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .empty { text-align: center; color: var(--muted); padding: 26px 12px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
-  </style>
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(16px);background:var(--surface-3);color:var(--text);padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:all .2s ease;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.room-picker{display:flex;flex-direction:column;gap:4px}
+.room-picker-item{border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12.5px;text-align:left;display:flex;justify-content:space-between;gap:8px}
+.room-picker-item:hover{background:var(--surface-3)}
+.room-picker-item.active{border-color:var(--accent);background:rgba(0,196,154,.12)}
+.room-picker-sub{color:var(--muted);font-size:11px}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <div class="brand">
-        <div class="brand-title">⏳ Cápsula del Tiempo</div>
-        <div class="brand-sub" id="cfgSub">Sincronizando reloj UTC…</div>
-      </div>
-      <div class="tabs">
-        <button type="button" class="tab active" id="tabList">Cápsulas</button>
-        <button type="button" class="tab" id="tabCreate">+ Sellar</button>
-      </div>
-    </header>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-title">⏳ Kova Admin · Cápsulas del Tiempo</div>
+      <div class="brand-sub" id="sub">Cargando…</div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="reloadBtn">🔄 Recargar</button>
+      <button type="button" class="btn primary" id="newBtn">+ Nueva cápsula</button>
+    </div>
+  </header>
 
-    <section class="panel hidden" id="createPanel">
-      <div class="seg-kind" id="kindSeg">
-        <button type="button" class="kind-btn active" data-kind="phrase">💬 Frase</button>
-        <button type="button" class="kind-btn" data-kind="photo">🖼️ Foto</button>
-        <button type="button" class="kind-btn" data-kind="audio">🎤 Audio</button>
-      </div>
+  <section class="filters">
+    <div class="field">
+      <label>Sala</label>
+      <select id="filterRoom"><option value="">Todas las salas</option></select>
+    </div>
+    <div class="field">
+      <label>Estado</label>
+      <select id="filterStatus">
+        <option value="">Todos</option>
+        <option value="active">Activa</option>
+        <option value="unlocked">Abierta</option>
+        <option value="expired">Expirada</option>
+        <option value="locked_attempts">Cerrada por intentos</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Tipo</label>
+      <select id="filterKind">
+        <option value="">Todos</option>
+        <option value="phrase">Frase</option>
+        <option value="photo">Foto</option>
+        <option value="audio">Audio</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Buscar</label>
+      <input id="filterSearch" type="text" placeholder="Frase, pista, clave…" />
+    </div>
+  </section>
 
-      <div class="field" id="phraseField">
-        <label><span>Frase secreta</span></label>
-        <textarea id="secretPhrase" placeholder="Escribe algo que te dé vergüenza decir en voz alta…"></textarea>
-      </div>
+  <section class="stats" id="stats"></section>
 
-      <div class="field hidden" id="mediaField">
-        <label><span>Archivo secreto</span><span id="recStatus"></span></label>
-        <div class="row-file">
-          <input type="file" id="secretFile" accept="image/*,audio/*" />
-          <button type="button" class="btn" id="recAudioBtn" style="flex:0 0 auto">🎤 Grabar</button>
-        </div>
-      </div>
+  <div class="list" id="list">
+    <div class="empty">Cargando cápsulas…</div>
+  </div>
+</div>
 
+<!-- Modal crear/editar -->
+<div class="overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="editTitle">Editar cápsula</span>
+      <button type="button" class="icon-btn" id="editCloseBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Sala</label>
+        <select id="eRoom"></select>
+      </div>
       <div class="row2">
         <div class="field">
-          <label><span>Clave secreta</span></label>
-          <input id="secretKey" type="text" placeholder="Sin tildes ni mayúsculas" />
+          <label>Estado</label>
+          <select id="eStatus">
+            <option value="active">Activa</option>
+            <option value="unlocked">Abierta</option>
+            <option value="expired">Expirada</option>
+            <option value="locked_attempts">Cerrada por intentos</option>
+          </select>
         </div>
         <div class="field">
-          <label><span>Tiempo antes de cerrar</span></label>
-          <select id="durationSec">
-            <option value="120">2 minutos</option>
-            <option value="300">5 minutos</option>
-            <option value="900">15 minutos</option>
-            <option value="1800">30 minutos</option>
-            <option value="3600" selected>1 hora</option>
-            <option value="21600">6 horas</option>
-            <option value="86400">24 horas</option>
+          <label>Creador</label>
+          <select id="eCreatorRole">
+            <option value="client">client</option>
+            <option value="admin">admin</option>
           </select>
         </div>
       </div>
-
       <div class="field">
-        <label><span>Pista (texto libre)</span><span id="hintCount">0 / 500</span></label>
-        <textarea id="hintText" maxlength="500" placeholder="Deja una pista para ayudar (máx. 500 caracteres)…"></textarea>
+        <label>Tipo de secreto</label>
+        <select id="eKind">
+          <option value="phrase">Frase</option>
+          <option value="photo">Foto</option>
+          <option value="audio">Audio</option>
+        </select>
       </div>
-
-      <button type="button" class="btn primary" id="createBtn">🔒 Sellar cápsula en UTC</button>
-    </section>
-
-    <div class="list" id="capsulesList">
-      <div class="empty">Cargando cápsulas…</div>
+      <div class="field">
+        <label>Frase secreta (o nota)</label>
+        <textarea id="ePhrase" placeholder="Frase secreta o nota"></textarea>
+      </div>
+      <div class="field">
+        <label>Clave secreta</label>
+        <input id="eKey" type="text" placeholder="Clave para abrir la cápsula" />
+      </div>
+      <div class="field">
+        <label>Pista (máx. 500)</label>
+        <textarea id="eHint" maxlength="500" placeholder="Pista visible"></textarea>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label>Intentos usados</label>
+          <input id="eAttemptsUsed" type="number" min="0" max="20" />
+        </div>
+        <div class="field">
+          <label>Max intentos</label>
+          <input id="eMaxAttempts" type="number" min="1" max="20" />
+        </div>
+        <div class="field">
+          <label>Expira (UTC)</label>
+          <input id="eExpires" type="datetime-local" />
+        </div>
+      </div>
+      <div class="field" id="eMediaField">
+        <label>Archivo (foto/audio) <span id="eMediaCurrent" style="color:var(--muted)"></span></label>
+        <input type="file" id="eMediaFile" accept="image/*,audio/*" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="editCancelBtn">Cancelar</button>
+      <button type="button" class="btn primary" id="editSaveBtn">Guardar</button>
     </div>
   </div>
+</div>
 
-  <div class="toast" id="toast"></div>
+<!-- Modal confirmar eliminar -->
+<div class="overlay" id="confirmModal">
+  <div class="modal" style="width:min(420px,100%)">
+    <div class="modal-head">
+      <span>Eliminar cápsula</span>
+      <button type="button" class="icon-btn" id="confirmCloseBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="confirmText">¿Eliminar esta cápsula? Esta acción borra la fila de la BD y el archivo de storage. No se puede deshacer.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="confirmCancelBtn">Cancelar</button>
+      <button type="button" class="btn danger" id="confirmOkBtn">Eliminar</button>
+    </div>
+  </div>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
-    const SB_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
-    const STORAGE_BUCKET = "kova-media";
-    const ACTOR_KEY = "kova_role_actor_id";
+<div class="toast" id="toast"></div>
 
-    const qs = new URLSearchParams(location.search);
-    const roomId = qs.get("roomId") || "";
-    const actorId = qs.get("actorId") || localStorage.getItem(ACTOR_KEY) || ("cap-" + Math.random().toString(36).slice(2, 10));
-    const creatorRole = qs.get("role") === "admin" ? "admin" : "client";
-    const gameId = qs.get("gameId") || "capsule";
-    const inviteMsgId = qs.get("inviteMsgId") || "";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL="https://wpxwrmgdimxglcykqfwx.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
+const BUCKET="kova-media";
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const fmt=s=>{if(!s)return"—";const d=new Date(s);return d.toLocaleString([],{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2400)}
 
-    const sb = window.supabase.createClient(SB_URL, SB_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-    });
+let rooms=[],caps=[],signedCache=new Map(),editingId=null,deletingId=null;
+let rt=null;
 
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+async function loadRooms(){
+  const {data,error}=await sb.from("kova_rooms").select("id,name,client_username,client_display_name").order("created_at",{ascending:false});
+  if(error){toast("Error cargando salas");return}
+  rooms=data||[];
+  const opts=rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.client_display_name||r.name||"Sala")} (@${esc(r.client_username||"—")})</option>`).join("");
+  $("filterRoom").innerHTML=`<option value="">Todas las salas</option>`+opts;
+  $("eRoom").innerHTML=opts;
+}
 
-    let selectedKind = "phrase";
-    let roomCfg = { max_attempts: 5, default_duration_sec: 3600 };
-    let capsules = [];
-    let clockOffsetMs = 0;
-    let clockSyncOk = false;
-    let recordedAudioFile = null;
-    let mediaRec = null, recChunks = [];
-    const signedCache = new Map();
-    let realtimeChannel = null;
-    const deletingIds = new Set();
+async function loadConfigs(){
+  const {data}=await sb.from("kova_capsule_room_config").select("*");
+  return data||[];
+}
 
-    function notifyChat(event, payload = {}) {
-      try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({
-            type: "KOVA_GAME_EVENT",
-            event,
-            gameId,
-            gameName: "Cápsula del Tiempo",
-            inviteMsgId,
-            roomId,
-            actorId,
-            ts: Date.now(),
-            ...payload
-          }, "*");
-        }
-      } catch (_) {}
+async function loadCaps(){
+  $("sub").textContent="Cargando cápsulas…";
+  const {data,error}=await sb.from("kova_time_capsules").select("*").order("created_at",{ascending:false});
+  if(error){toast("Error: "+error.message);$("sub").textContent="Error";return}
+  caps=data||[];
+  $("sub").textContent=`${caps.length} cápsulas · ${rooms.length} salas`;
+  renderStats();
+  await renderList();
+}
+
+function renderStats(){
+  const now=Date.now();
+  const active=caps.filter(c=>c.status==="active"&&new Date(c.expires_at).getTime()>now).length;
+  const unlocked=caps.filter(c=>c.status==="unlocked").length;
+  const expired=caps.filter(c=>c.status==="expired"||(c.status==="active"&&new Date(c.expires_at).getTime()<=now)).length;
+  const locked=caps.filter(c=>c.status==="locked_attempts").length;
+  const total=caps.length;
+  $("stats").innerHTML=`
+    <div class="stat"><div class="stat-lbl">Total</div><div class="stat-val">${total}</div></div>
+    <div class="stat"><div class="stat-lbl">Activas</div><div class="stat-val green">${active}</div></div>
+    <div class="stat"><div class="stat-lbl">Abiertas</div><div class="stat-val blue">${unlocked}</div></div>
+    <div class="stat"><div class="stat-lbl">Expiradas</div><div class="stat-val yellow">${expired}</div></div>
+    <div class="stat"><div class="stat-lbl">Por intentos</div><div class="stat-val red">${locked}</div></div>
+  `;
+}
+
+function getFilters(){
+  return{
+    room:$("filterRoom").value,
+    status:$("filterStatus").value,
+    kind:$("filterKind").value,
+    q:$("filterSearch").value.trim().toLowerCase()
+  };
+}
+
+function filterCaps(){
+  const f=getFilters();
+  const now=Date.now();
+  return caps.filter(c=>{
+    if(f.room&&c.room_id!==f.room)return false;
+    if(f.kind&&c.secret_kind!==f.kind)return false;
+    let effStatus=c.status;
+    if(c.status==="active"&&new Date(c.expires_at).getTime()<=now)effStatus="expired";
+    if(f.status&&effStatus!==f.status)return false;
+    if(f.q){
+      const blob=[c.secret_phrase,c.secret_key,c.hint_text,c.creator_role].filter(Boolean).join(" ").toLowerCase();
+      if(!blob.includes(f.q))return false;
     }
+    return true;
+  });
+}
 
-    function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => t.classList.remove("show"), 2500);
-    }
+async function getSignedUrl(path){
+  if(!path)return"";
+  if(signedCache.has(path))return signedCache.get(path);
+  const {data}=await sb.storage.from(BUCKET).createSignedUrl(path,600);
+  const u=data?.signedUrl||"";
+  if(u)signedCache.set(path,u);
+  return u;
+}
 
-    function normalizeKey(str) {
-      return String(str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function serverNowMs() { return Date.now() + clockOffsetMs; }
-    function fmtLeft(ms) {
-      if (ms <= 0) return "00:00";
-      const s = Math.floor(ms / 1000);
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const sec = s % 60;
-      return h > 0
-        ? `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`
-        : `${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
-    }
-
-    async function getSignedUrl(path) {
-      if (!path) return "";
-      if (signedCache.has(path)) return signedCache.get(path);
-      const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(path, 900);
-      const url = data?.signedUrl || "";
-      if (url) signedCache.set(path, url);
-      return url;
-    }
-
-    async function syncClock() {
-      try {
-        const { data, error } = await sb.rpc("kova_utc_now");
-        if (!error && data) {
-          clockOffsetMs = new Date(data).getTime() - Date.now();
-          clockSyncOk = true;
-          return true;
-        }
-      } catch (_) {}
-      clockSyncOk = false;
-      return false;
-    }
-
-    async function loadConfig() {
-      if (!roomId) return;
-      const { data } = await sb.from("kova_capsule_room_config")
-        .select("max_attempts,default_duration_sec").eq("room_id", roomId).maybeSingle();
-      if (data) roomCfg = data;
-      $("durationSec").value = String(roomCfg.default_duration_sec || 3600);
-      const clockTxt = clockSyncOk ? "Reloj UTC sincronizado" : "Reloj local (sin RPC)";
-      $("cfgSub").textContent = `Intentos admin: ${roomCfg.max_attempts} · ${clockTxt}`;
-    }
-
-    async function removeFromStorage(path) {
-      if (!path) return;
-      try { await sb.storage.from(STORAGE_BUCKET).remove([path]); } catch (_) {}
-    }
-
-    async function deleteCapsuleCompletely(cap, reason) {
-      if (!cap || deletingIds.has(cap.id)) return;
-      deletingIds.add(cap.id);
-      // Quitar de la UI inmediatamente
-      capsules = capsules.filter(x => x.id !== cap.id);
-      renderCapsules();
-      try {
-        if (cap.secret_media_path) await removeFromStorage(cap.secret_media_path);
-        await sb.from("kova_time_capsules").delete().eq("id", cap.id);
-        notifyChat(reason === "expired" ? "CAPSULE_EXPIRED" : "CAPSULE_LOCKED_OUT", {
-          capsuleId: cap.id,
-          reason,
-          creatorRole: cap.creator_role
-        });
-      } catch (_) {}
-      finally { deletingIds.delete(cap.id); }
-    }
-
-    // Limpia expiradas y estados viejos (expired/locked_attempts que hayan quedado en BD)
-    async function expireDueCapsules() {
-      if (!roomId) return;
-      const nowIso = new Date(serverNowMs()).toISOString();
-      const { data: expired } = await sb.from("kova_time_capsules")
-        .select("*")
-        .eq("room_id", roomId)
-        .lte("expires_at", nowIso);
-      if (!expired || !expired.length) return;
-      for (const cap of expired) {
-        await deleteCapsuleCompletely(cap, "expired");
+async function renderList(){
+  const list=$("list");
+  const items=filterCaps();
+  if(!items.length){list.innerHTML=`<div class="empty">No hay cápsulas con estos filtros.</div>`;return}
+  const now=Date.now();
+  const rows=[];
+  for(const c of items){
+    const eff=c.status==="active"&&new Date(c.expires_at).getTime()<=now?"expired":c.status;
+    const room=rooms.find(r=>r.id===c.room_id);
+    const roomLabel=room?(room.client_display_name||room.name||"Sala"):c.room_id.slice(0,8);
+    let mediaHtml="";
+    if(c.secret_media_path){
+      const url=await getSignedUrl(c.secret_media_path);
+      if(c.secret_kind==="photo"){
+        mediaHtml=url?`<div class="media-box"><img src="${esc(url)}" alt="foto"/></div>`:`<div class="media-box" style="color:var(--muted);padding:14px">Sin foto</div>`;
+      }else if(c.secret_kind==="audio"){
+        mediaHtml=url?`<div class="media-box"><audio src="${esc(url)}" controls></audio></div>`:`<div class="media-box" style="color:var(--muted);padding:14px">Sin audio</div>`;
       }
     }
+    const expires=new Date(c.expires_at);
+    const isExpired=eff==="expired";
+    const timerCls=eff==="unlocked"?"unlocked":(eff==="active"?"":eff==="locked_attempts"?"closed":"closed");
+    const rowsHtml=`
+      <div class="cap-card" data-id="${esc(c.id)}">
+        <div class="cap-head">
+          <div class="cap-meta">
+            <span class="badge ${esc(eff)}">${esc(eff)}</span>
+            <span class="badge role-${esc(c.creator_role)}">${esc(c.creator_role)}</span>
+            <span class="badge">${esc(c.secret_kind)}</span>
+            <span title="${esc(roomLabel)}">🏠 ${esc(roomLabel)}</span>
+          </div>
+          <span class="timer ${timerCls}">${isExpired?"⌛ expirada":esc(c.expires_at)}</span>
+        </div>
+        <div class="secret-box">
+          <div class="secret-row"><span class="lbl">Clave</span><span class="val key">${esc(c.secret_key||"—")}</span></div>
+          ${c.secret_phrase?`<div class="secret-row"><span class="lbl">Frase</span><span class="val">${esc(c.secret_phrase)}</span></div>`:""}
+          <div class="secret-row"><span class="lbl">Intentos</span><span class="val">${c.attempts_used||0} / ${c.max_attempts||5}</span></div>
+          <div class="secret-row"><span class="lbl">Expira</span><span class="val">${esc(fmt(c.expires_at))}</span></div>
+          <div class="secret-row"><span class="lbl">Creada</span><span class="val">${esc(fmt(c.created_at))}</span></div>
+        </div>
+        <div class="hint-box">💡 ${esc(c.hint_text||"Sin pista")}</div>
+        ${mediaHtml}
+        <div class="cap-actions">
+          <button type="button" class="btn small" data-edit="${esc(c.id)}">✏️ Editar</button>
+          <button type="button" class="btn small danger" data-del="${esc(c.id)}">🗑️ Eliminar</button>
+          ${c.secret_media_path?`<button type="button" class="btn small" data-copy="${esc(c.secret_media_path)}">📋 Copiar path</button>`:""}
+        </div>
+      </div>
+    `;
+    rows.push(rowsHtml);
+  }
+  list.innerHTML=rows.join("");
+  list.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+  list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>openDelete(b.dataset.del));
+  list.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast("Path copiado")}catch(_){toast("No se pudo copiar")}});
+}
 
-    async function loadCapsules() {
-      if (!roomId) {
-        $("capsulesList").innerHTML = `<div class="empty">Falta <code>roomId</code> en la URL.</div>`;
-        return;
-      }
-      await syncClock();
-      await expireDueCapsules();
-      const { data, error } = await sb.from("kova_time_capsules")
-        .select("*").eq("room_id", roomId).order("created_at", { ascending: false });
-      if (error) return toast("Error cargando cápsulas");
-      // Filtrar cualquier cápsula que ya haya expirado o esté en estado no activo/unlocked
-      const now = serverNowMs();
-      capsules = (Array.isArray(data) ? data : []).filter(c => {
-        if (c.status === "expired" || c.status === "locked_attempts") return false;
-        if (c.status === "active" && new Date(c.expires_at).getTime() <= now) return false;
-        return true;
-      });
-      await renderCapsules();
+function toLocalInput(iso){
+  if(!iso)return"";
+  const d=new Date(iso);
+  const pad=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fromLocalInput(v){if(!v)return null;const d=new Date(v);if(isNaN(d))return null;return d.toISOString()}
+
+function openNew(){
+  editingId=null;
+  $("editTitle").textContent="Nueva cápsula";
+  $("eRoom").value=rooms[0]?.id||"";
+  $("eStatus").value="active";
+  $("eCreatorRole").value="client";
+  $("eKind").value="phrase";
+  $("ePhrase").value="";
+  $("eKey").value="";
+  $("eHint").value="";
+  $("eAttemptsUsed").value="0";
+  $("eMaxAttempts").value="5";
+  $("eExpires").value=toLocalInput(new Date(Date.now()+3600e3).toISOString());
+  $("eMediaFile").value="";
+  $("eMediaCurrent").textContent="";
+  $("eMediaField").style.display="none";
+  $("editModal").classList.add("open");
+}
+
+function openEdit(id){
+  const c=caps.find(x=>x.id===id);
+  if(!c)return;
+  editingId=id;
+  $("editTitle").textContent="Editar cápsula";
+  $("eRoom").value=c.room_id||"";
+  $("eStatus").value=c.status||"active";
+  $("eCreatorRole").value=c.creator_role||"client";
+  $("eKind").value=c.secret_kind||"phrase";
+  $("ePhrase").value=c.secret_phrase||"";
+  $("eKey").value=c.secret_key||"";
+  $("eHint").value=c.hint_text||"";
+  $("eAttemptsUsed").value=c.attempts_used||0;
+  $("eMaxAttempts").value=c.max_attempts||5;
+  $("eExpires").value=toLocalInput(c.expires_at);
+  $("eMediaFile").value="";
+  $("eMediaCurrent").textContent=c.secret_media_path?`(actual: ${c.secret_media_path.split("/").pop()})`:"(sin archivo)";
+  $("eMediaField").style.display=(c.secret_kind==="photo"||c.secret_kind==="audio")?"flex":"none";
+  $("editModal").classList.add("open");
+}
+
+$("eKind").addEventListener("change",()=>{
+  const k=$("eKind").value;
+  $("eMediaField").style.display=(k==="photo"||k==="audio")?"flex":"none";
+});
+
+async function saveEdit(){
+  const roomId=$("eRoom").value;
+  if(!roomId){toast("Falta sala");return}
+  const payload={
+    room_id:roomId,
+    status:$("eStatus").value,
+    creator_role:$("eCreatorRole").value,
+    secret_kind:$("eKind").value,
+    secret_phrase:$("ePhrase").value.trim()||null,
+    secret_key:$("eKey").value.trim(),
+    hint_text:$("eHint").value.trim().slice(0,500),
+    attempts_used:Number($("eAttemptsUsed").value)||0,
+    max_attempts:Math.max(1,Number($("eMaxAttempts").value)||5),
+    expires_at:fromLocalInput($("eExpires").value)||new Date(Date.now()+3600e3).toISOString()
+  };
+  if(!payload.secret_key){toast("Pon clave");return}
+
+  const file=$("eMediaFile").files?.[0];
+  $("editSaveBtn").disabled=true;
+  try{
+    if(file){
+      const ext=(file.name||"bin").split(".").pop().toLowerCase();
+      const path=`${roomId}/cap_${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+      const {error:upErr}=await sb.storage.from(BUCKET).upload(path,file,{upsert:false});
+      if(upErr)throw upErr;
+      payload.secret_media_path=path;
     }
-
-    async function renderCapsules() {
-      const box = $("capsulesList");
-      if (!capsules.length) {
-        box.innerHTML = `<div class="empty">No hay cápsulas activas. Toca <strong>+ Sellar</strong> para crear una.</div>`;
-        return;
-      }
-
-      const now = serverNowMs();
-      const cards = await Promise.all(capsules.map(async (c) => {
-        const isUnlocked = c.status === "unlocked";
-        const isActive = c.status === "active" && new Date(c.expires_at).getTime() > now;
-        // Si no está desbloqueada ni activa (ej. expiró en este instante), no revelamos NADA
-        if (!isUnlocked && !isActive) {
-          return `
-            <article class="cap-card" data-id="${c.id}">
-              <div class="cap-head">
-                <div class="cap-meta"><span class="badge">${esc(c.creator_role)}</span></div>
-                <span class="timer closed">⌛ Expirada</span>
-              </div>
-              <div class="expired-box">⏳ Cápsula expirada y eliminada. No se puede abrir.</div>
-            </article>
-          `;
-        }
-
-        const mediaUrl = c.secret_media_path ? await getSignedUrl(c.secret_media_path) : "";
-        let vaultHtml = "";
-        if (isUnlocked) {
-          // SOLO se revela contenido si está unlocked
-          if (c.secret_kind === "photo") {
-            vaultHtml = mediaUrl
-              ? `<div class="vault-box"><img src="${esc(mediaUrl)}" alt="capsula" /><span class="vault-stamp">FOTO REVELADA</span></div>`
-              : `<div class="vault-box" style="color:var(--muted)">Sin foto</div>`;
-          } else if (c.secret_kind === "audio") {
-            vaultHtml = mediaUrl
-              ? `<div class="vault-box" style="padding:14px"><audio src="${esc(mediaUrl)}" controls style="width:100%"></audio></div>`
-              : `<div class="vault-box" style="color:var(--muted)">Audio no disponible</div>`;
-          } else {
-            vaultHtml = `<div class="vault-box"><div class="phrase-clear">${esc(c.secret_phrase || "")}</div></div>`;
-          }
-        } else {
-          // Activa: todo sellado / borroso
-          if (c.secret_kind === "photo") {
-            vaultHtml = mediaUrl
-              ? `<div class="vault-box"><img src="${esc(mediaUrl)}" class="blurred" alt="capsula" /><span class="vault-stamp">FOTO BORROSA</span></div>`
-              : `<div class="vault-box" style="color:var(--muted)">Sin foto</div>`;
-          } else if (c.secret_kind === "audio") {
-            vaultHtml = `<div class="vault-box" style="color:var(--muted)">🔒 Audio sellado hasta abrir</div>`;
-          } else {
-            vaultHtml = `<div class="vault-box"><div class="phrase-blur">Frase secreta oculta</div></div>`;
-          }
-        }
-
-        const statusBadge = isUnlocked ? "🔓 Abierta" : "⏳ Activa";
-        const timerCls = isUnlocked ? "unlocked" : "";
-        const actionHtml = isUnlocked
-          ? `<div class="reveal-card">
-               <div><strong>${statusBadge}</strong> · Clave revelada: <strong>${esc(c.secret_key)}</strong></div>
-               ${c.secret_kind !== "phrase" && c.secret_phrase ? `<div>Nota: ${esc(c.secret_phrase)}</div>` : ""}
-             </div>`
-          : `<div class="unlock-row">
-               <input type="text" data-guess="${c.id}" placeholder="Escribe la clave (sin tildes ni mayúsculas)…" />
-               <button type="button" class="btn primary" data-unlock="${c.id}">Abrir</button>
-             </div>`;
-
-        return `
-          <article class="cap-card" data-id="${c.id}">
-            <div class="cap-head">
-              <div class="cap-meta">
-                <span class="badge">${esc(c.creator_role)}</span>
-                <span>Intentos: <strong>${c.attempts_used}/${c.max_attempts}</strong></span>
-              </div>
-              <span class="timer ${timerCls}" data-timer="${c.expires_at}" data-closed="${isUnlocked ? "1" : "0"}">${isUnlocked ? statusBadge : "--:--"}</span>
-            </div>
-            <div class="hint-box">💡 Pista: ${esc(c.hint_text || "Sin pista")}</div>
-            ${vaultHtml}
-            ${actionHtml}
-          </article>
-        `;
-      }));
-
-      box.innerHTML = cards.join("");
-
-      box.querySelectorAll("[data-unlock]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.unlock;
-          const cap = capsules.find((x) => x.id === id);
-          const inp = box.querySelector(`[data-guess="${id}"]`);
-          const guess = (inp?.value || "").trim();
-          if (!cap || !guess) return;
-
-          btn.disabled = true;
-          try {
-            await syncClock();
-            const nowIso = new Date(serverNowMs()).toISOString();
-            // Si ya expiró, eliminar sin abrir
-            if (new Date(cap.expires_at).getTime() <= serverNowMs()) {
-              await deleteCapsuleCompletely(cap, "expired");
-              toast("El tiempo llegó a cero. Cápsula eliminada.");
-              return;
-            }
-
-            if (normalizeKey(guess) === normalizeKey(cap.secret_key)) {
-              await sb.from("kova_time_capsules").update({ status: "unlocked", closed_at: nowIso }).eq("id", id);
-              notifyChat("CAPSULE_UNLOCKED", { capsuleId: cap.id, creatorRole: cap.creator_role });
-              toast("¡Clave correcta!");
-              await loadCapsules();
-            } else {
-              const nextAttempts = (cap.attempts_used || 0) + 1;
-              const locked = nextAttempts >= (cap.max_attempts || 5);
-              if (locked) {
-                await deleteCapsuleCompletely(cap, "locked_out");
-                toast("Se agotaron los intentos. Cápsula eliminada.");
-              } else {
-                await sb.from("kova_time_capsules").update({
-                  attempts_used: nextAttempts,
-                  status: "active"
-                }).eq("id", id);
-                toast(`Clave incorrecta (${nextAttempts}/${cap.max_attempts})`);
-                await loadCapsules();
-              }
-            }
-          } finally {
-            btn.disabled = false;
-          }
-        });
-      });
-
-      tickTimers();
+    if(editingId){
+      const {error}=await sb.from("kova_time_capsules").update(payload).eq("id",editingId);
+      if(error)throw error;
+      toast("Cápsula actualizada");
+    }else{
+      payload.creator_id="admin-"+Math.random().toString(36).slice(2,10);
+      const {error}=await sb.from("kova_time_capsules").insert(payload);
+      if(error)throw error;
+      toast("Cápsula creada");
     }
+    $("editModal").classList.remove("open");
+    await loadCaps();
+  }catch(e){toast("Error: "+(e?.message||e))}
+  finally{$("editSaveBtn").disabled=false}
+}
 
-    function tickTimers() {
-      const now = serverNowMs();
-      document.querySelectorAll("[data-timer]").forEach((el) => {
-        if (el.dataset.closed === "1") return;
-        const left = new Date(el.dataset.timer).getTime() - now;
-        if (left <= 0) {
-          el.textContent = "00:00";
-          el.classList.add("closed");
-        } else {
-          el.textContent = fmtLeft(left);
-        }
-      });
-      // Eliminar inmediatamente las cápsulas que expiraron
-      const expiredNow = capsules.filter(c => c.status === "active" && new Date(c.expires_at).getTime() <= now);
-      if (expiredNow.length) {
-        expiredNow.forEach(cap => deleteCapsuleCompletely(cap, "expired"));
-      }
+function openDelete(id){
+  const c=caps.find(x=>x.id===id);
+  if(!c)return;
+  deletingId=id;
+  $("confirmText").innerHTML=`¿Eliminar la cápsula <strong>${esc(c.secret_key)}</strong> de la sala <strong>${esc(c.room_id.slice(0,8))}</strong>?<br><br>Se borra la fila de la BD y su archivo (si tiene) de storage. <strong>No se puede deshacer.</strong>`;
+  $("confirmModal").classList.add("open");
+}
+
+async function doDelete(){
+  if(!deletingId)return;
+  const c=caps.find(x=>x.id===deletingId);
+  $("confirmOkBtn").disabled=true;
+  try{
+    if(c?.secret_media_path){
+      await sb.storage.from(BUCKET).remove([c.secret_media_path]).catch(()=>{});
     }
+    const {error}=await sb.from("kova_time_capsules").delete().eq("id",deletingId);
+    if(error)throw error;
+    toast("Cápsula eliminada");
+    $("confirmModal").classList.remove("open");
+    deletingId=null;
+    await loadCaps();
+  }catch(e){toast("Error: "+(e?.message||e))}
+  finally{$("confirmOkBtn").disabled=false}
+}
 
-    function setKind(kind) {
-      selectedKind = kind;
-      document.querySelectorAll(".kind-btn").forEach((b) => b.classList.toggle("active", b.dataset.kind === kind));
-      $("phraseField").classList.toggle("hidden", kind !== "phrase");
-      $("mediaField").classList.toggle("hidden", kind === "phrase");
-      $("secretFile").accept = kind === "photo" ? "image/*" : "audio/*";
-    }
+// ===== Eventos UI =====
+$("reloadBtn").onclick=()=>{loadRooms().then(loadCaps);toast("Recargando…")};
+$("newBtn").onclick=openNew;
+$("editCloseBtn").onclick=()=>$("editModal").classList.remove("open");
+$("editCancelBtn").onclick=()=>$("editModal").classList.remove("open");
+$("editSaveBtn").onclick=saveEdit;
+$("confirmCloseBtn").onclick=()=>$("confirmModal").classList.remove("open");
+$("confirmCancelBtn").onclick=()=>$("confirmModal").classList.remove("open");
+$("confirmOkBtn").onclick=doDelete;
+$("filterRoom").onchange=renderList;
+$("filterStatus").onchange=renderList;
+$("filterKind").onchange=renderList;
+$("filterSearch").oninput=renderList;
 
-    async function compressImageBlob(blob, maxSize = 1280, quality = 0.82) {
-      if (typeof createImageBitmap !== "function") return blob;
-      try {
-        const bmp = await createImageBitmap(blob);
-        const scale = Math.min(1, maxSize / (bmp.width || maxSize));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(bmp.width * scale));
-        canvas.height = Math.max(1, Math.round(bmp.height * scale));
-        canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
-        bmp.close?.();
-        const compressed = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
-        if (compressed && compressed.size > 0) return compressed;
-      } catch (_) {}
-      return blob;
-    }
+// ===== Realtime =====
+function subscribeRealtime(){
+  if(rt)return;
+  rt=sb.channel("kova-admin-capsules")
+    .on("postgres_changes",{event:"*",schema:"public",table:"kova_time_capsules"},()=>loadCaps())
+    .subscribe();
+}
 
-    document.querySelectorAll(".kind-btn").forEach((b) => b.addEventListener("click", () => setKind(b.dataset.kind)));
-    $("tabList").onclick = () => { $("tabList").classList.add("active"); $("tabCreate").classList.remove("active"); $("createPanel").classList.add("hidden"); };
-    $("tabCreate").onclick = () => { $("tabCreate").classList.add("active"); $("tabList").classList.remove("active"); $("createPanel").classList.remove("hidden"); };
-    $("hintText").addEventListener("input", () => { $("hintCount").textContent = `${$("hintText").value.length} / 500`; });
-
-    $("recAudioBtn").onclick = async () => {
-      if (mediaRec && mediaRec.state !== "inactive") { mediaRec.stop(); return; }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recChunks = [];
-        mediaRec = new MediaRecorder(stream);
-        mediaRec.ondataavailable = (e) => { if (e.data?.size) recChunks.push(e.data); };
-        mediaRec.onstop = () => {
-          const blob = new Blob(recChunks, { type: mediaRec?.mimeType || "audio/webm" });
-          recordedAudioFile = new File([blob], "capsula_audio.webm", { type: blob.type });
-          $("recStatus").textContent = "Audio listo";
-          $("recAudioBtn").classList.remove("rec");
-          $("recAudioBtn").textContent = "🎤 Grabar";
-          stream.getTracks().forEach((t) => t.stop());
-        };
-        mediaRec.start();
-        $("recAudioBtn").classList.add("rec");
-        $("recAudioBtn").textContent = "⏹ Detener";
-        $("recStatus").textContent = "Grabando…";
-      } catch (_) { toast("Sin permiso de micrófono"); }
-    };
-
-    $("createBtn").onclick = async () => {
-      if (!roomId) return toast("Falta roomId");
-      const key = $("secretKey").value.trim();
-      const hint = $("hintText").value.trim().slice(0, 500);
-      const phrase = $("secretPhrase").value.trim();
-      const file = $("secretFile").files?.[0] || (selectedKind === "audio" ? recordedAudioFile : null);
-      const durSec = Math.max(30, Number($("durationSec").value || roomCfg.default_duration_sec || 3600));
-
-      if (!key) return toast("Pon una clave");
-      if (selectedKind === "phrase" && !phrase) return toast("Escribe la frase secreta");
-      if ((selectedKind === "photo" || selectedKind === "audio") && !file) return toast("Selecciona o graba un archivo");
-
-      $("createBtn").disabled = true;
-      try {
-        let mediaPath = null;
-        if (file) {
-          let uploadBlob = file;
-          if (selectedKind === "photo" && /^image\//.test(file.type || "")) {
-            uploadBlob = await compressImageBlob(file, 1280, 0.82);
-          }
-          const ext = selectedKind === "photo"
-            ? "jpg"
-            : (file.name || "webm").split(".").pop().toLowerCase();
-          mediaPath = `${roomId}/cap_${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
-          const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(mediaPath, uploadBlob, { upsert: false });
-          if (upErr) throw upErr;
-        }
-
-        await syncClock();
-        const expiresAt = new Date(serverNowMs() + durSec * 1000).toISOString();
-
-        const { data: inserted, error } = await sb.from("kova_time_capsules").insert({
-          room_id: roomId,
-          creator_id: actorId,
-          creator_role: creatorRole,
-          secret_kind: selectedKind,
-          secret_phrase: phrase || null,
-          secret_media_path: mediaPath,
-          secret_key: key,
-          hint_text: hint,
-          max_attempts: roomCfg.max_attempts,
-          attempts_used: 0,
-          status: "active",
-          expires_at: expiresAt
-        }).select().single();
-        if (error) throw error;
-
-        notifyChat("CAPSULE_CREATED", {
-          capsuleId: inserted?.id || "",
-          creatorRole,
-          kind: selectedKind
-        });
-
-        $("secretPhrase").value = "";
-        $("secretKey").value = "";
-        $("hintText").value = "";
-        $("hintCount").textContent = "0 / 500";
-        $("secretFile").value = "";
-        recordedAudioFile = null;
-        $("recStatus").textContent = "";
-        $("tabList").click();
-        toast("Cápsula sellada");
-        await loadCapsules();
-      } catch (e) {
-        toast("Error: " + (e?.message || e));
-      } finally {
-        $("createBtn").disabled = false;
-      }
-    };
-
-    if (roomId) {
-      realtimeChannel = sb.channel("kova-capsules-" + roomId)
-        .on("postgres_changes", { event: "*", schema: "public", table: "kova_time_capsules", filter: `room_id=eq.${roomId}` }, () => loadCapsules())
-        .on("postgres_changes", { event: "*", schema: "public", table: "kova_capsule_room_config", filter: `room_id=eq.${roomId}` }, () => loadConfig())
-        .subscribe();
-    }
-
-    window.addEventListener("beforeunload", () => {
-      try { if (realtimeChannel) sb.removeChannel(realtimeChannel); } catch (_) {}
-    });
-
-    setInterval(tickTimers, 1000);
-    loadConfig().then(loadCapsules);
-  </script>
+// ===== Init =====
+(async()=>{
+  await loadRooms();
+  await loadCaps();
+  subscribeRealtime();
+})();
+</script>
 </body>
 </html>
