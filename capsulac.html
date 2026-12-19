@@ -117,6 +117,7 @@
     }
     .phrase-blur { filter: blur(8px); user-select: none; padding: 20px 14px; font-size: 15px; font-weight: 800; text-align: center; color: #cbd5e1; }
     .phrase-clear { padding: 18px 14px; font-size: 15px; font-weight: 800; text-align: center; color: #7ef2d4; word-break: break-word; }
+    .expired-box { padding: 26px 14px; text-align: center; color: #fca5a5; font-weight: 800; font-size: 13px; }
 
     .reveal-card {
       background: rgba(245,185,66,0.1); border: 1px solid rgba(245,185,66,0.3);
@@ -212,6 +213,8 @@
     const roomId = qs.get("roomId") || "";
     const actorId = qs.get("actorId") || localStorage.getItem(ACTOR_KEY) || ("cap-" + Math.random().toString(36).slice(2, 10));
     const creatorRole = qs.get("role") === "admin" ? "admin" : "client";
+    const gameId = qs.get("gameId") || "capsule";
+    const inviteMsgId = qs.get("inviteMsgId") || "";
 
     const sb = window.supabase.createClient(SB_URL, SB_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
@@ -224,9 +227,30 @@
     let roomCfg = { max_attempts: 5, default_duration_sec: 3600 };
     let capsules = [];
     let clockOffsetMs = 0;
+    let clockSyncOk = false;
     let recordedAudioFile = null;
     let mediaRec = null, recChunks = [];
     const signedCache = new Map();
+    let realtimeChannel = null;
+    const deletingIds = new Set();
+
+    function notifyChat(event, payload = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: "KOVA_GAME_EVENT",
+            event,
+            gameId,
+            gameName: "Cápsula del Tiempo",
+            inviteMsgId,
+            roomId,
+            actorId,
+            ts: Date.now(),
+            ...payload
+          }, "*");
+        }
+      } catch (_) {}
+    }
 
     function toast(msg) {
       const t = $("toast");
@@ -267,8 +291,16 @@
     }
 
     async function syncClock() {
-      const { data } = await sb.rpc("kova_utc_now");
-      if (data) clockOffsetMs = new Date(data).getTime() - Date.now();
+      try {
+        const { data, error } = await sb.rpc("kova_utc_now");
+        if (!error && data) {
+          clockOffsetMs = new Date(data).getTime() - Date.now();
+          clockSyncOk = true;
+          return true;
+        }
+      } catch (_) {}
+      clockSyncOk = false;
+      return false;
     }
 
     async function loadConfig() {
@@ -277,16 +309,45 @@
         .select("max_attempts,default_duration_sec").eq("room_id", roomId).maybeSingle();
       if (data) roomCfg = data;
       $("durationSec").value = String(roomCfg.default_duration_sec || 3600);
-      $("cfgSub").textContent = `Intentos admin: ${roomCfg.max_attempts} · Reloj UTC sincronizado`;
+      const clockTxt = clockSyncOk ? "Reloj UTC sincronizado" : "Reloj local (sin RPC)";
+      $("cfgSub").textContent = `Intentos admin: ${roomCfg.max_attempts} · ${clockTxt}`;
     }
 
+    async function removeFromStorage(path) {
+      if (!path) return;
+      try { await sb.storage.from(STORAGE_BUCKET).remove([path]); } catch (_) {}
+    }
+
+    async function deleteCapsuleCompletely(cap, reason) {
+      if (!cap || deletingIds.has(cap.id)) return;
+      deletingIds.add(cap.id);
+      // Quitar de la UI inmediatamente
+      capsules = capsules.filter(x => x.id !== cap.id);
+      renderCapsules();
+      try {
+        if (cap.secret_media_path) await removeFromStorage(cap.secret_media_path);
+        await sb.from("kova_time_capsules").delete().eq("id", cap.id);
+        notifyChat(reason === "expired" ? "CAPSULE_EXPIRED" : "CAPSULE_LOCKED_OUT", {
+          capsuleId: cap.id,
+          reason,
+          creatorRole: cap.creator_role
+        });
+      } catch (_) {}
+      finally { deletingIds.delete(cap.id); }
+    }
+
+    // Limpia expiradas y estados viejos (expired/locked_attempts que hayan quedado en BD)
     async function expireDueCapsules() {
+      if (!roomId) return;
       const nowIso = new Date(serverNowMs()).toISOString();
-      await sb.from("kova_time_capsules")
-        .update({ status: "expired", closed_at: nowIso })
+      const { data: expired } = await sb.from("kova_time_capsules")
+        .select("*")
         .eq("room_id", roomId)
-        .eq("status", "active")
         .lte("expires_at", nowIso);
+      if (!expired || !expired.length) return;
+      for (const cap of expired) {
+        await deleteCapsuleCompletely(cap, "expired");
+      }
     }
 
     async function loadCapsules() {
@@ -299,42 +360,71 @@
       const { data, error } = await sb.from("kova_time_capsules")
         .select("*").eq("room_id", roomId).order("created_at", { ascending: false });
       if (error) return toast("Error cargando cápsulas");
-      capsules = Array.isArray(data) ? data : [];
+      // Filtrar cualquier cápsula que ya haya expirado o esté en estado no activo/unlocked
+      const now = serverNowMs();
+      capsules = (Array.isArray(data) ? data : []).filter(c => {
+        if (c.status === "expired" || c.status === "locked_attempts") return false;
+        if (c.status === "active" && new Date(c.expires_at).getTime() <= now) return false;
+        return true;
+      });
       await renderCapsules();
     }
 
     async function renderCapsules() {
       const box = $("capsulesList");
       if (!capsules.length) {
-        box.innerHTML = `<div class="empty">No hay cápsulas aún. Toca <strong>+ Sellar</strong> para crear la primera.</div>`;
+        box.innerHTML = `<div class="empty">No hay cápsulas activas. Toca <strong>+ Sellar</strong> para crear una.</div>`;
         return;
       }
 
+      const now = serverNowMs();
       const cards = await Promise.all(capsules.map(async (c) => {
-        const isClosed = c.status !== "active";
-        const mediaUrl = c.secret_media_path ? await getSignedUrl(c.secret_media_path) : "";
-
-        let vaultHtml = "";
-        if (c.secret_kind === "photo") {
-          vaultHtml = mediaUrl
-            ? `<div class="vault-box"><img src="${esc(mediaUrl)}" class="${isClosed ? "" : "blurred"}" alt="capsula" /><span class="vault-stamp">${isClosed ? "FOTO REVELADA" : "FOTO BORROSA"}</span></div>`
-            : `<div class="vault-box" style="color:var(--muted)">Sin foto</div>`;
-        } else if (c.secret_kind === "audio") {
-          vaultHtml = isClosed && mediaUrl
-            ? `<div class="vault-box" style="padding:14px"><audio src="${esc(mediaUrl)}" controls style="width:100%"></audio></div>`
-            : `<div class="vault-box" style="color:var(--muted)">${isClosed ? "Audio no disponible" : "🔒 Audio sellado hasta abrir o cerrar"}</div>`;
-        } else {
-          vaultHtml = `<div class="vault-box"><div class="${isClosed ? "phrase-clear" : "phrase-blur"}">${esc(isClosed ? (c.secret_phrase || "") : "Frase secreta oculta")}</div></div>`;
+        const isUnlocked = c.status === "unlocked";
+        const isActive = c.status === "active" && new Date(c.expires_at).getTime() > now;
+        // Si no está desbloqueada ni activa (ej. expiró en este instante), no revelamos NADA
+        if (!isUnlocked && !isActive) {
+          return `
+            <article class="cap-card" data-id="${c.id}">
+              <div class="cap-head">
+                <div class="cap-meta"><span class="badge">${esc(c.creator_role)}</span></div>
+                <span class="timer closed">⌛ Expirada</span>
+              </div>
+              <div class="expired-box">⏳ Cápsula expirada y eliminada. No se puede abrir.</div>
+            </article>
+          `;
         }
 
-        const statusBadge = c.status === "unlocked" ? "🔓 Abierta"
-          : c.status === "locked_attempts" ? "🔒 Cerrada por intentos"
-          : c.status === "expired" ? "⌛ Expirada"
-          : "⏳ Activa";
+        const mediaUrl = c.secret_media_path ? await getSignedUrl(c.secret_media_path) : "";
+        let vaultHtml = "";
+        if (isUnlocked) {
+          // SOLO se revela contenido si está unlocked
+          if (c.secret_kind === "photo") {
+            vaultHtml = mediaUrl
+              ? `<div class="vault-box"><img src="${esc(mediaUrl)}" alt="capsula" /><span class="vault-stamp">FOTO REVELADA</span></div>`
+              : `<div class="vault-box" style="color:var(--muted)">Sin foto</div>`;
+          } else if (c.secret_kind === "audio") {
+            vaultHtml = mediaUrl
+              ? `<div class="vault-box" style="padding:14px"><audio src="${esc(mediaUrl)}" controls style="width:100%"></audio></div>`
+              : `<div class="vault-box" style="color:var(--muted)">Audio no disponible</div>`;
+          } else {
+            vaultHtml = `<div class="vault-box"><div class="phrase-clear">${esc(c.secret_phrase || "")}</div></div>`;
+          }
+        } else {
+          // Activa: todo sellado / borroso
+          if (c.secret_kind === "photo") {
+            vaultHtml = mediaUrl
+              ? `<div class="vault-box"><img src="${esc(mediaUrl)}" class="blurred" alt="capsula" /><span class="vault-stamp">FOTO BORROSA</span></div>`
+              : `<div class="vault-box" style="color:var(--muted)">Sin foto</div>`;
+          } else if (c.secret_kind === "audio") {
+            vaultHtml = `<div class="vault-box" style="color:var(--muted)">🔒 Audio sellado hasta abrir</div>`;
+          } else {
+            vaultHtml = `<div class="vault-box"><div class="phrase-blur">Frase secreta oculta</div></div>`;
+          }
+        }
 
-        const timerCls = c.status === "unlocked" ? "unlocked" : (isClosed ? "closed" : "");
-
-        const actionHtml = isClosed
+        const statusBadge = isUnlocked ? "🔓 Abierta" : "⏳ Activa";
+        const timerCls = isUnlocked ? "unlocked" : "";
+        const actionHtml = isUnlocked
           ? `<div class="reveal-card">
                <div><strong>${statusBadge}</strong> · Clave revelada: <strong>${esc(c.secret_key)}</strong></div>
                ${c.secret_kind !== "phrase" && c.secret_phrase ? `<div>Nota: ${esc(c.secret_phrase)}</div>` : ""}
@@ -351,7 +441,7 @@
                 <span class="badge">${esc(c.creator_role)}</span>
                 <span>Intentos: <strong>${c.attempts_used}/${c.max_attempts}</strong></span>
               </div>
-              <span class="timer ${timerCls}" data-timer="${c.expires_at}" data-closed="${isClosed ? "1" : "0"}">${isClosed ? statusBadge : "--:--"}</span>
+              <span class="timer ${timerCls}" data-timer="${c.expires_at}" data-closed="${isUnlocked ? "1" : "0"}">${isUnlocked ? statusBadge : "--:--"}</span>
             </div>
             <div class="hint-box">💡 Pista: ${esc(c.hint_text || "Sin pista")}</div>
             ${vaultHtml}
@@ -374,27 +464,33 @@
           try {
             await syncClock();
             const nowIso = new Date(serverNowMs()).toISOString();
+            // Si ya expiró, eliminar sin abrir
             if (new Date(cap.expires_at).getTime() <= serverNowMs()) {
-              await sb.from("kova_time_capsules").update({ status: "expired", closed_at: nowIso }).eq("id", id);
-              toast("El tiempo llegó a cero. Clave revelada.");
-              await loadCapsules();
+              await deleteCapsuleCompletely(cap, "expired");
+              toast("El tiempo llegó a cero. Cápsula eliminada.");
               return;
             }
 
             if (normalizeKey(guess) === normalizeKey(cap.secret_key)) {
               await sb.from("kova_time_capsules").update({ status: "unlocked", closed_at: nowIso }).eq("id", id);
+              notifyChat("CAPSULE_UNLOCKED", { capsuleId: cap.id, creatorRole: cap.creator_role });
               toast("¡Clave correcta!");
+              await loadCapsules();
             } else {
               const nextAttempts = (cap.attempts_used || 0) + 1;
               const locked = nextAttempts >= (cap.max_attempts || 5);
-              await sb.from("kova_time_capsules").update({
-                attempts_used: nextAttempts,
-                status: locked ? "locked_attempts" : "active",
-                closed_at: locked ? nowIso : null
-              }).eq("id", id);
-              toast(locked ? "Se agotaron los intentos. Clave revelada." : `Clave incorrecta (${nextAttempts}/${cap.max_attempts})`);
+              if (locked) {
+                await deleteCapsuleCompletely(cap, "locked_out");
+                toast("Se agotaron los intentos. Cápsula eliminada.");
+              } else {
+                await sb.from("kova_time_capsules").update({
+                  attempts_used: nextAttempts,
+                  status: "active"
+                }).eq("id", id);
+                toast(`Clave incorrecta (${nextAttempts}/${cap.max_attempts})`);
+                await loadCapsules();
+              }
             }
-            await loadCapsules();
           } finally {
             btn.disabled = false;
           }
@@ -406,21 +502,20 @@
 
     function tickTimers() {
       const now = serverNowMs();
-      let needSync = false;
       document.querySelectorAll("[data-timer]").forEach((el) => {
         if (el.dataset.closed === "1") return;
         const left = new Date(el.dataset.timer).getTime() - now;
         if (left <= 0) {
           el.textContent = "00:00";
           el.classList.add("closed");
-          needSync = true;
         } else {
           el.textContent = fmtLeft(left);
         }
       });
-      if (needSync && !tickTimers._busy) {
-        tickTimers._busy = true;
-        loadCapsules().finally(() => { tickTimers._busy = false; });
+      // Eliminar inmediatamente las cápsulas que expiraron
+      const expiredNow = capsules.filter(c => c.status === "active" && new Date(c.expires_at).getTime() <= now);
+      if (expiredNow.length) {
+        expiredNow.forEach(cap => deleteCapsuleCompletely(cap, "expired"));
       }
     }
 
@@ -430,6 +525,22 @@
       $("phraseField").classList.toggle("hidden", kind !== "phrase");
       $("mediaField").classList.toggle("hidden", kind === "phrase");
       $("secretFile").accept = kind === "photo" ? "image/*" : "audio/*";
+    }
+
+    async function compressImageBlob(blob, maxSize = 1280, quality = 0.82) {
+      if (typeof createImageBitmap !== "function") return blob;
+      try {
+        const bmp = await createImageBitmap(blob);
+        const scale = Math.min(1, maxSize / (bmp.width || maxSize));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bmp.width * scale));
+        canvas.height = Math.max(1, Math.round(bmp.height * scale));
+        canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        bmp.close?.();
+        const compressed = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
+        if (compressed && compressed.size > 0) return compressed;
+      } catch (_) {}
+      return blob;
     }
 
     document.querySelectorAll(".kind-btn").forEach((b) => b.addEventListener("click", () => setKind(b.dataset.kind)));
@@ -475,16 +586,22 @@
       try {
         let mediaPath = null;
         if (file) {
-          const ext = (file.name || (selectedKind === "photo" ? "jpg" : "webm")).split(".").pop().toLowerCase();
+          let uploadBlob = file;
+          if (selectedKind === "photo" && /^image\//.test(file.type || "")) {
+            uploadBlob = await compressImageBlob(file, 1280, 0.82);
+          }
+          const ext = selectedKind === "photo"
+            ? "jpg"
+            : (file.name || "webm").split(".").pop().toLowerCase();
           mediaPath = `${roomId}/cap_${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
-          const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(mediaPath, file, { upsert: false });
+          const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(mediaPath, uploadBlob, { upsert: false });
           if (upErr) throw upErr;
         }
 
         await syncClock();
         const expiresAt = new Date(serverNowMs() + durSec * 1000).toISOString();
 
-        const { error } = await sb.from("kova_time_capsules").insert({
+        const { data: inserted, error } = await sb.from("kova_time_capsules").insert({
           room_id: roomId,
           creator_id: actorId,
           creator_role: creatorRole,
@@ -497,8 +614,14 @@
           attempts_used: 0,
           status: "active",
           expires_at: expiresAt
-        });
+        }).select().single();
         if (error) throw error;
+
+        notifyChat("CAPSULE_CREATED", {
+          capsuleId: inserted?.id || "",
+          creatorRole,
+          kind: selectedKind
+        });
 
         $("secretPhrase").value = "";
         $("secretKey").value = "";
@@ -518,11 +641,15 @@
     };
 
     if (roomId) {
-      sb.channel("kova-capsules-" + roomId)
+      realtimeChannel = sb.channel("kova-capsules-" + roomId)
         .on("postgres_changes", { event: "*", schema: "public", table: "kova_time_capsules", filter: `room_id=eq.${roomId}` }, () => loadCapsules())
         .on("postgres_changes", { event: "*", schema: "public", table: "kova_capsule_room_config", filter: `room_id=eq.${roomId}` }, () => loadConfig())
         .subscribe();
     }
+
+    window.addEventListener("beforeunload", () => {
+      try { if (realtimeChannel) sb.removeChannel(realtimeChannel); } catch (_) {}
+    });
 
     setInterval(tickTimers, 1000);
     loadConfig().then(loadCapsules);
