@@ -17,40 +17,40 @@
       --blue: #0284c7;
       --yellow: #eab308;
       --accent: #00c49a;
-      --radius: 10px;
+      --radius: 12px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden; font-size: 12px;
+      overflow: hidden; font-size: 12px;
     }
     .wrap {
-      width: 100%; max-width: 560px; margin: 0 auto;
-      padding: 6px; display: flex; flex-direction: column; gap: 6px; min-height: 100%;
+      width: 100%; max-width: 560px; height: 100%; margin: 0 auto;
+      padding: 6px; display: flex; flex-direction: column; gap: 6px;
     }
     .top {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 5px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      flex-shrink: 0;
     }
-    .title { font-size: 11.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-    .pill {
-      font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-      background: rgba(225,29,72,0.18); color: #fda4af; white-space: nowrap;
-    }
+    .title { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .hud {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 4px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      font-size: 10.5px; color: var(--muted);
+      padding: 5px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 11px; color: var(--muted); flex-shrink: 0;
     }
     .hud strong { color: var(--text); }
-    .wheel-card {
+
+    .stage {
+      position: relative; flex: 1; min-height: 0;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      display: grid; place-items: center; padding: 10px; overflow: hidden;
     }
+
     .wheel-arena {
-      position: relative; width: 204px; height: 204px; border-radius: 50%;
+      position: relative; width: min(230px, 66vw); aspect-ratio: 1; border-radius: 50%;
       background: conic-gradient(
         from -45deg,
         var(--blue) 0deg 90deg,
@@ -60,16 +60,22 @@
       );
       box-shadow: 0 0 0 3px rgba(255,255,255,0.08), inset 0 0 22px rgba(0,0,0,0.45);
       display: grid; place-items: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
+    .stage.has-card .wheel-arena {
+      opacity: 0; transform: scale(0.92); pointer-events: none;
+    }
+
     .deck-lbl {
       position: absolute; font-size: 9.5px; font-weight: 900; text-transform: uppercase;
-      padding: 2px 6px; border-radius: 999px; background: rgba(11,18,22,0.82);
+      padding: 2px 6px; border-radius: 999px; background: rgba(11,18,22,0.85);
       border: 1px solid rgba(255,255,255,0.16); pointer-events: none;
     }
     .lbl-blue   { top: 6px; color: #7dd3fc; }
     .lbl-red    { right: 4px; color: #fda4af; }
     .lbl-yellow { bottom: 6px; color: #fde047; }
     .lbl-green  { left: 4px; color: #86efac; }
+
     .needle-wrap {
       position: relative; width: 100%; height: 100%;
       transform: rotate(var(--deg, 0deg));
@@ -80,63 +86,63 @@
       position: absolute; left: 50%; top: 14px; width: 0; height: 0;
       transform: translateX(-50%);
       border-left: 9px solid transparent; border-right: 9px solid transparent;
-      border-bottom: 88px solid #ffffff;
+      border-bottom: 92px solid #ffffff;
       filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));
     }
     .spin-hub {
-      position: absolute; width: 58px; height: 58px; border-radius: 50%;
+      position: absolute; width: 62px; height: 62px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.28); background: #0b1216; color: var(--text);
-      font-size: 10px; font-weight: 900; cursor: pointer; z-index: 4;
-      display: grid; place-items: center; text-align: center; line-height: 1.05;
+      font-size: 10.5px; font-weight: 900; cursor: pointer; z-index: 4;
+      display: grid; place-items: center; text-align: center;
     }
-    .spin-hub:disabled { opacity: 0.55; cursor: not-allowed; }
-    .card-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    .spin-hub:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Tarjeta superpuesta que tapa por completo la ruleta */
+    .card-overlay {
+      position: absolute; inset: 0; z-index: 10;
+      display: none; flex-direction: column; justify-content: space-between; gap: 10px;
+      padding: 14px; background: var(--surface);
     }
+    .stage.has-card .card-overlay { display: flex; }
+
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .badge { font-size: 9.5px; font-weight: 900; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; }
+    .badge { font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
     .b-green  { background: rgba(22,163,74,0.22); color: #86efac; }
     .b-red    { background: rgba(225,29,72,0.24); color: #fda4af; }
     .b-blue   { background: rgba(2,132,199,0.24); color: #7dd3fc; }
     .b-yellow { background: rgba(234,179,8,0.22); color: #fde047; }
-    .prompt { font-size: 12.5px; font-weight: 700; line-height: 1.32; overflow-wrap: anywhere; }
-    textarea {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 8px; padding: 7px 8px; font-size: 11.5px; outline: none;
-      font-family: inherit; resize: vertical; min-height: 54px;
+
+    .card-body {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 8px; padding: 6px;
     }
-    .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .prompt { font-size: 15px; font-weight: 800; line-height: 1.38; overflow-wrap: anywhere; }
+    .status-note { font-size: 11px; color: var(--muted); }
+
+    .row { display: flex; gap: 8px; }
     .btn {
-      flex: 1; min-width: 90px; border: 0; border-radius: 8px; padding: 7px 9px;
-      background: var(--surface-2); color: var(--text); font-size: 11px; font-weight: 800;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      flex: 1; border: 0; border-radius: 10px; padding: 10px 12px;
+      background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800;
+      cursor: pointer;
     }
     .btn.primary { background: var(--accent); color: #052019; }
-    .btn.warn { background: rgba(225,29,72,0.2); color: #fda4af; }
+    .btn.warn { background: rgba(225,29,72,0.22); color: #fda4af; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .proof-preview {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px; display: flex; flex-direction: column; gap: 5px;
-    }
-    .proof-preview img, .proof-preview audio { width: 100%; max-height: 190px; border-radius: 6px; object-fit: cover; }
-    .status-note { font-size: 10.5px; color: var(--muted); }
-    .hidden-input { display: none; }
   </style>
 </head>
 <body>
-  <div class="wrap" id="wrap">
+  <div class="wrap">
     <div class="top">
-      <div class="title"><span>🎯</span><span>Verdad o Reto · Infinito</span></div>
-      <span class="pill"></span>
+      <div class="title"><span>🎯</span><span>Verdad o Reto</span></div>
+      <span class="status-note" id="whoLabel">—</span>
     </div>
 
     <div class="hud">
       <span>Turno: <strong id="turnLabel">—</strong></span>
-      <span>Ronda <strong id="roundNum">0</strong> · Hechos <strong id="doneNum">0</strong></span>
+      <span>Ronda <strong id="roundNum">0</strong> · Cumplidos <strong id="doneNum">0</strong></span>
     </div>
 
-    <div class="wheel-card">
+    <div class="stage" id="stage">
       <div class="wheel-arena">
         <span class="deck-lbl lbl-blue">↑ Hot</span>
         <span class="deck-lbl lbl-red">→ Sin filtro</span>
@@ -147,14 +153,10 @@
         </div>
         <button type="button" class="spin-hub" id="spinBtn">GIRAR</button>
       </div>
-    </div>
 
-    <div class="card-box" id="cardBox">
-      <div class="status-note">Gira la aguja para abrir una tarjeta.</div>
+      <div class="card-overlay" id="cardOverlay"></div>
     </div>
   </div>
-
-  <input type="file" id="proofFile" class="hidden-input" accept="image/*,audio/*" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -162,13 +164,12 @@
     const ACTOR_KEY = "kova_role_actor_id";
     const DEFAULT_SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
     const DEFAULT_SB_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
-    const STORAGE_BUCKET = "kova-media";
 
     const DECK_META = {
-      green:  { label: "Verde · Verdad +18",      cls: "b-green",  kind: "truth", baseDeg: -90 },
-      red:    { label: "Rojo · Verdad sin filtro", cls: "b-red",    kind: "truth", baseDeg: 90  },
-      blue:   { label: "Azul · Reto hot",          cls: "b-blue",   kind: "dare",  baseDeg: 0   },
-      yellow: { label: "Amarillo · Reto normal",   cls: "b-yellow", kind: "dare",  baseDeg: 180 }
+      green:  { label: "Verdad +18",        cls: "b-green",  kind: "truth", baseDeg: -90 },
+      red:    { label: "Verdad sin filtro", cls: "b-red",    kind: "truth", baseDeg: 90  },
+      blue:   { label: "Reto hot",          cls: "b-blue",   kind: "dare",  baseDeg: 0   },
+      yellow: { label: "Reto normal",       cls: "b-yellow", kind: "dare",  baseDeg: 180 }
     };
 
     const qs = new URLSearchParams(location.search);
@@ -181,10 +182,6 @@
     let cards = [];
     let busy = false;
     let rtSub = null;
-    let proofFileBlob = null;
-    let proofPreviewUrl = "";
-    let proofDetectedKind = "text";
-    let recInstance = null, recChunks = [], recStream = null;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
@@ -224,6 +221,11 @@
       if (id === game.player_a_id) return game.player_a_name || "Admin";
       if (id === game.player_b_id) return game.player_b_name || "Pareja";
       return roomInfo?.client_display_name || "Pareja";
+    }
+
+    function applyNeedleAngle(deg) {
+      const wrap = $("needleWrap");
+      if (wrap) wrap.style.setProperty("--deg", `${deg}deg`);
     }
 
     async function loadContext() {
@@ -272,28 +274,22 @@
       if (turn) applyNeedleAngle(turn.angle_deg || 0);
     }
 
-    function applyNeedleAngle(deg) {
-      const wrap = $("needleWrap");
-      if (wrap) wrap.style.setProperty("--deg", `${deg}deg`);
-    }
-
     function pickCard(deck) {
       const pool = cards.filter(c => c.deck === deck);
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
       const fallback = {
-        green:  { id: null, deck: "green",  kind: "truth", proof_type: "text",  prompt: "¿Cuál es la fantasía más suave que nunca has contado en voz alta?" },
-        red:    { id: null, deck: "red",    kind: "truth", proof_type: "text",  prompt: "Sin filtro: ¿qué es lo más sucio que has pensado hoy?" },
-        yellow: { id: null, deck: "yellow", kind: "dare",  proof_type: "audio", prompt: "Manda un audio cantando el coro de una canción con toda la actitud." },
-        blue:   { id: null, deck: "blue",   kind: "dare",  proof_type: "photo", prompt: "Manda una foto hot (con encuadre seguro o vista única en el chat)." }
+        green:  { id: null, deck: "green",  kind: "truth", prompt: "¿Cuál es la fantasía más suave que nunca has contado?" },
+        red:    { id: null, deck: "red",    kind: "truth", prompt: "Sin filtro: ¿qué es lo más atrevido que has pensado hoy?" },
+        yellow: { id: null, deck: "yellow", kind: "dare",  prompt: "Haz un reto de actitud en el chat durante 15 segundos." },
+        blue:   { id: null, deck: "blue",   kind: "dare",  prompt: "Cumple el reto hot que te toca en este turno." }
       };
       return fallback[deck];
     }
 
     async function spinNeedle() {
       if (!game || busy || getActorId() !== game.turn_player_id) return;
-      if (turn && ["spinning", "awaiting_proof", "awaiting_review"].includes(turn.status)) return;
+      if (turn && turn.status === "active") return;
       busy = true;
-      proofFileBlob = null; proofPreviewUrl = ""; proofDetectedKind = "text";
 
       const decks = ["green", "red", "blue", "yellow"];
       const deck = decks[Math.floor(Math.random() * decks.length)];
@@ -312,7 +308,7 @@
         .insert({
           game_id: game.id, room_id: roomId, turn_number: nextNum,
           actor_id: game.turn_player_id, validator_id: otherId,
-          deck, kind: meta.kind, proof_type: card.proof_type || "text",
+          deck, kind: meta.kind, proof_type: "none",
           card_id: card.id || null, prompt_snapshot: card.prompt,
           angle_deg: targetDeg, status: "spinning"
         }).select().single();
@@ -323,214 +319,109 @@
         if (!turn) { busy = false; return; }
         const { data: upd } = await sb
           .from("kova_vr_turns")
-          .update({ status: "awaiting_proof" })
+          .update({ status: "active" })
           .eq("id", turn.id).select().single();
         if (upd) turn = upd;
-        await sb.from("kova_vr_games").update({ total_rounds: nextNum, updated_at: new Date().toISOString() }).eq("id", game.id);
+        await sb.from("kova_vr_games")
+          .update({ total_rounds: nextNum, updated_at: new Date().toISOString() })
+          .eq("id", game.id);
         game.total_rounds = nextNum;
         busy = false;
         render();
       }, 2250);
     }
 
-    async function uploadProofIfAny() {
-      if (!proofFileBlob) return "";
-      const ext = (proofFileBlob.name || (proofDetectedKind === "audio" ? "webm" : "jpg")).split(".").pop().toLowerCase();
-      const path = `${roomId}/vr_${turn.id}_${Date.now()}.${ext}`;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, proofFileBlob, {
-        upsert: false, contentType: proofFileBlob.type || "application/octet-stream"
-      });
-      return error ? "" : path;
-    }
-
-    async function submitProof() {
-      if (!turn || busy || getActorId() !== turn.actor_id) return;
-      const textVal = ($("proofText")?.value || "").trim();
-      const needsMedia = turn.kind === "dare" && (turn.proof_type === "photo" || turn.proof_type === "audio");
-      if (needsMedia && !proofFileBlob) return alert("Este reto exige prueba en foto o audio.");
-      if (!needsMedia && !textVal && !proofFileBlob) return alert("Escribe tu respuesta o adjunta prueba.");
-
+    async function closeTurn(completed) {
+      // Solo quien NO es el actor del turno puede marcar cumplido o saltar
+      if (!turn || !game || busy || getActorId() === turn.actor_id) return;
       busy = true;
       try {
-        const mediaPath = await uploadProofIfAny();
-        const kind = mediaPath ? proofDetectedKind : "text";
-        const { data: upd } = await sb
-          .from("kova_vr_turns")
-          .update({
-            status: "awaiting_review",
-            proof_text: textVal || null,
-            proof_media_path: mediaPath || null,
-            proof_kind: kind,
-            answered_at: new Date().toISOString()
-          }).eq("id", turn.id).select().single();
-        if (upd) turn = upd;
-        notifyParent("VR_PROOF_SENT", { turnId: turn.id, deck: turn.deck });
-        render();
-      } finally { busy = false; }
-    }
-
-    async function reviewTurn(approved) {
-      if (!turn || busy || getActorId() === turn.actor_id) return;
-      busy = true;
-      try {
-        const nextStatus = approved ? "completed" : "skipped";
         const nextActor = (game.player_b_id && game.turn_player_id === game.player_a_id) ? game.player_b_id : game.player_a_id;
-        const { data: upd } = await sb
-          .from("kova_vr_turns")
-          .update({ status: nextStatus, reviewed_at: new Date().toISOString() })
-          .eq("id", turn.id).select().single();
-        if (upd) turn = upd;
+        await sb.from("kova_vr_turns")
+          .update({ status: completed ? "completed" : "skipped", reviewed_at: new Date().toISOString() })
+          .eq("id", turn.id);
 
-        const done = (game.completed_count || 0) + (approved ? 1 : 0);
-        const skipped = (game.skipped_count || 0) + (approved ? 0 : 1);
+        const done = (game.completed_count || 0) + (completed ? 1 : 0);
+        const skipped = (game.skipped_count || 0) + (completed ? 0 : 1);
         const { data: gUpd } = await sb
           .from("kova_vr_games")
           .update({ completed_count: done, skipped_count: skipped, turn_player_id: nextActor, updated_at: new Date().toISOString() })
           .eq("id", game.id).select().single();
         if (gUpd) game = gUpd;
-        notifyParent("VR_TURN_REVIEWED", { approved, turnId: turn.id });
+        turn = null;
+        notifyParent("VR_TURN_CLOSED", { completed, turn_player_id: nextActor });
         render();
       } finally { busy = false; }
-    }
-
-    async function toggleAudioRec() {
-      if (recInstance && recInstance.state !== "inactive") {
-        recInstance.stop();
-        return;
-      }
-      try {
-        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recChunks = [];
-        recInstance = new MediaRecorder(recStream);
-        recInstance.ondataavailable = (e) => { if (e.data?.size > 0) recChunks.push(e.data); };
-        recInstance.onstop = () => {
-          const blob = new Blob(recChunks, { type: recInstance?.mimeType || "audio/webm" });
-          proofFileBlob = new File([blob], "reto_audio.webm", { type: blob.type });
-          proofDetectedKind = "audio";
-          proofPreviewUrl = URL.createObjectURL(blob);
-          recStream?.getTracks().forEach(t => t.stop());
-          recInstance = null;
-          render();
-        };
-        recInstance.start();
-        $("recBtn").textContent = "⏹ Detener";
-      } catch (_) { alert("No se pudo acceder al micrófono."); }
-    }
-
-    async function renderProofPreview(el) {
-      if (!turn?.proof_media_path) return;
-      const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(turn.proof_media_path, 600);
-      if (!data?.signedUrl) return;
-      el.innerHTML = turn.proof_kind === "audio"
-        ? `<audio src="${data.signedUrl}" controls></audio>`
-        : `<img src="${data.signedUrl}" alt="prueba" />`;
     }
 
     function render() {
       if (!game) return;
       const myId = getActorId();
-      const isMyTurn = myId === game.turn_player_id;
-      $("turnLabel").textContent = isMyTurn ? "Tu turno" : nameFor(game.turn_player_id);
+      const isTurnPlayer = myId === game.turn_player_id;
+      $("whoLabel").textContent = nameFor(myId);
+      $("turnLabel").textContent = isTurnPlayer ? "Tu turno" : nameFor(game.turn_player_id);
       $("roundNum").textContent = String(game.total_rounds || 0);
       $("doneNum").textContent = String(game.completed_count || 0);
 
-      const canSpin = isMyTurn && (!turn || ["completed", "skipped"].includes(turn.status)) && !busy;
-      $("spinBtn").disabled = !canSpin;
+      const showCard = !!(turn && turn.status === "active");
+      $("stage").classList.toggle("has-card", showCard);
+      $("spinBtn").disabled = busy || showCard || !isTurnPlayer;
 
-      const box = $("cardBox");
-      if (!turn) {
-        box.innerHTML = `<div class="status-note">${isMyTurn ? "Toca GIRAR para empezar." : "Esperando que gire " + esc(nameFor(game.turn_player_id)) + "..."}</div>`;
+      if (!showCard) {
+        $("cardOverlay").innerHTML = "";
         return;
       }
 
       const meta = DECK_META[turn.deck] || DECK_META.green;
       const isActor = myId === turn.actor_id;
 
-      if (turn.status === "spinning") {
-        box.innerHTML = `<div class="card-head"><span class="badge ${meta.cls}">${meta.label}</span></div><div class="status-note">Girando la aguja...</div>`;
-        return;
-      }
-
-      if (turn.status === "awaiting_proof") {
-        const reqLabel = turn.kind === "truth" ? "Respuesta" : (turn.proof_type === "audio" ? "Prueba obligatoria: Audio" : turn.proof_type === "photo" ? "Prueba obligatoria: Foto" : "Prueba: Foto/Audio/Texto");
-        box.innerHTML = `
-          <div class="card-head"><span class="badge ${meta.cls}">${meta.label}</span><span class="status-note">${esc(reqLabel)}</span></div>
+      $("cardOverlay").innerHTML = `
+        <div class="card-head">
+          <span class="badge ${meta.cls}">${esc(meta.label)}</span>
+          <span class="status-note">Turno de <strong>${esc(nameFor(turn.actor_id))}</strong></span>
+        </div>
+        <div class="card-body">
           <div class="prompt">${esc(turn.prompt_snapshot)}</div>
-          ${isActor ? `
-            <textarea id="proofText" placeholder="Escribe tu respuesta o comentario..."></textarea>
-            <div class="row">
-              <button type="button" class="btn" id="pickProofBtn">📎 Foto/Audio</button>
-              <button type="button" class="btn" id="recBtn">🎤 Grabar</button>
-              <button type="button" class="btn primary" id="sendProofBtn">Enviar prueba</button>
-            </div>
-            ${proofPreviewUrl ? `<div class="proof-preview">${proofDetectedKind === "audio" ? `<audio src="${proofPreviewUrl}" controls></audio>` : `<img src="${proofPreviewUrl}" alt="preview"/>`}</div>` : ""}
-          ` : `<div class="status-note">Esperando prueba de <strong>${esc(nameFor(turn.actor_id))}</strong>...</div>`}
-        `;
-        if (isActor) {
-          $("pickProofBtn").onclick = () => $("proofFile").click();
-          $("recBtn").onclick = toggleAudioRec;
-          $("sendProofBtn").onclick = submitProof;
-        }
-        return;
-      }
-
-      if (turn.status === "awaiting_review") {
-        box.innerHTML = `
-          <div class="card-head"><span class="badge ${meta.cls}">${meta.label}</span><span class="status-note">Validación</span></div>
-          <div class="prompt">${esc(turn.prompt_snapshot)}</div>
-          ${turn.proof_text ? `<div class="status-note">💬 ${esc(turn.proof_text)}</div>` : ""}
-          <div class="proof-preview" id="reviewMedia"></div>
-          ${!isActor ? `
-            <div class="row">
-              <button type="button" class="btn primary" id="approveBtn">✅ Cumplido</button>
-              <button type="button" class="btn warn" id="rejectBtn">❌ Rechazar</button>
-            </div>
-          ` : `<div class="status-note">Esperando validación...</div>`}
-        `;
-        renderProofPreview($("reviewMedia"));
-        if (!isActor) {
-          $("approveBtn").onclick = () => reviewTurn(true);
-          $("rejectBtn").onclick = () => reviewTurn(false);
-        }
-        return;
-      }
-
-      box.innerHTML = `
-        <div class="card-head"><span class="badge ${meta.cls}">${meta.label}</span><span class="status-note">${turn.status === "completed" ? "✅ Cumplido" : "⏭️ Saltado"}</span></div>
-        <div class="prompt">${esc(turn.prompt_snapshot)}</div>
-        <div class="status-note">${isMyTurn ? "¡Tu turno! Gira la aguja para continuar." : "Turno de " + esc(nameFor(game.turn_player_id)) + "."}</div>
+          <div class="status-note">${isActor ? "Te toca cumplir este turno. Esperando que el otro lado marque cumplido." : "Marca cumplido cuando termine."}</div>
+        </div>
+        ${!isActor ? `
+          <div class="row">
+            <button type="button" class="btn primary" id="doneBtn">✅ Cumplido</button>
+            <button type="button" class="btn warn" id="skipBtn">⏭ Saltar</button>
+          </div>
+        ` : `<div class="status-note" style="text-align:center">En curso…</div>`}
       `;
+
+      if (!isActor) {
+        $("doneBtn").onclick = () => closeTurn(true);
+        $("skipBtn").onclick = () => closeTurn(false);
+      }
     }
 
     $("spinBtn").addEventListener("click", spinNeedle);
-    $("proofFile").addEventListener("change", () => {
-      const f = $("proofFile").files?.[0];
-      $("proofFile").value = "";
-      if (!f) return;
-      proofFileBlob = f;
-      proofDetectedKind = (f.type || "").startsWith("audio/") ? "audio" : "photo";
-      proofPreviewUrl = URL.createObjectURL(f);
-      render();
-    });
 
     function subscribeRealtime() {
       if (!sb || !roomId) return;
       if (rtSub) sb.removeChannel(rtSub);
       rtSub = sb.channel("kova-vr-" + roomId)
-        .on("postgres_changes", { event: "*", schema: "public", table: "kova_vr_games", filter: `room_id=eq.${roomId}` }, (p) => { if (p.new) { game = p.new; render(); } })
+        .on("postgres_changes", { event: "*", schema: "public", table: "kova_vr_games", filter: `room_id=eq.${roomId}` }, (p) => {
+          if (p.new) { game = p.new; render(); }
+        })
         .on("postgres_changes", { event: "*", schema: "public", table: "kova_vr_turns", filter: `room_id=eq.${roomId}` }, (p) => {
           const n = p.new;
           if (!n || !game || n.game_id !== game.id) return;
-          if (!turn || n.turn_number >= turn.turn_number) {
+          if (n.status === "completed" || n.status === "skipped") {
+            turn = null;
+          } else {
             turn = n;
             applyNeedleAngle(n.angle_deg || 0);
-            render();
           }
+          render();
         }).subscribe();
     }
 
     async function boot() {
-      if (!roomId) { $("cardBox").innerHTML = `<div class="status-note">Falta <code>roomId</code>.</div>`; return; }
+      if (!roomId) { $("stage").innerHTML = `<div class="status-note">Falta <code>roomId</code>.</div>`; return; }
       initSb();
       await loadContext();
       await ensureGame();
