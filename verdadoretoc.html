@@ -50,7 +50,7 @@
     }
 
     .wheel-arena {
-      position: relative; width: min(230px, 66vw); aspect-ratio: 1; border-radius: 50%;
+      position: relative; width: min(236px, 68vw); aspect-ratio: 1; border-radius: 50%;
       background: conic-gradient(
         from -45deg,
         var(--blue) 0deg 90deg,
@@ -58,9 +58,12 @@
         var(--yellow) 180deg 270deg,
         var(--green) 270deg 360deg
       );
-      box-shadow: 0 0 0 3px rgba(255,255,255,0.08), inset 0 0 22px rgba(0,0,0,0.45);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.08), inset 0 0 24px rgba(0,0,0,0.5);
       display: grid; place-items: center;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .wheel-arena.spinning {
+      box-shadow: 0 0 0 3px rgba(0,196,154,0.45), 0 0 28px rgba(0,196,154,0.22), inset 0 0 26px rgba(0,0,0,0.55);
     }
     .stage.has-card .wheel-arena {
       opacity: 0; transform: scale(0.92); pointer-events: none;
@@ -79,25 +82,33 @@
     .needle-wrap {
       position: relative; width: 100%; height: 100%;
       transform: rotate(var(--deg, 0deg));
-      transition: transform 2.2s cubic-bezier(0.16, 0.88, 0.24, 1);
+      transition: transform var(--spin-ms, 4200ms) cubic-bezier(0.08, 0.92, 0.14, 1);
       pointer-events: none;
+      will-change: transform;
     }
+    .needle-wrap.instant { transition: none; }
     .needle {
-      position: absolute; left: 50%; top: 14px; width: 0; height: 0;
+      position: absolute; left: 50%; top: 12px; width: 0; height: 0;
       transform: translateX(-50%);
-      border-left: 9px solid transparent; border-right: 9px solid transparent;
-      border-bottom: 92px solid #ffffff;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));
+      border-left: 10px solid transparent; border-right: 10px solid transparent;
+      border-bottom: 96px solid #ffffff;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.75));
     }
     .spin-hub {
-      position: absolute; width: 62px; height: 62px; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.28); background: #0b1216; color: var(--text);
+      position: absolute; width: 64px; height: 64px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.32); background: #0b1216; color: var(--text);
       font-size: 10.5px; font-weight: 900; cursor: pointer; z-index: 4;
       display: grid; place-items: center; text-align: center;
     }
-    .spin-hub:disabled { opacity: 0.5; cursor: not-allowed; }
+    .wheel-arena.spinning .spin-hub {
+      animation: hubPulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes hubPulse {
+      from { transform: scale(0.96); border-color: rgba(0,196,154,0.45); }
+      to   { transform: scale(1.06); border-color: #ffffff; }
+    }
+    .spin-hub:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Tarjeta superpuesta que tapa por completo la ruleta */
     .card-overlay {
       position: absolute; inset: 0; z-index: 10;
       display: none; flex-direction: column; justify-content: space-between; gap: 10px;
@@ -143,12 +154,12 @@
     </div>
 
     <div class="stage" id="stage">
-      <div class="wheel-arena">
+      <div class="wheel-arena" id="wheelArena">
         <span class="deck-lbl lbl-blue">↑ Hot</span>
         <span class="deck-lbl lbl-red">→ Sin filtro</span>
         <span class="deck-lbl lbl-yellow">↓ Reto</span>
         <span class="deck-lbl lbl-green">← +18</span>
-        <div class="needle-wrap" id="needleWrap" style="--deg:0deg">
+        <div class="needle-wrap" id="needleWrap" style="--deg:0deg;--spin-ms:4200ms">
           <div class="needle"></div>
         </div>
         <button type="button" class="spin-hub" id="spinBtn">GIRAR</button>
@@ -172,6 +183,7 @@
       yellow: { label: "Reto normal",       cls: "b-yellow", kind: "dare",  baseDeg: 180 }
     };
 
+    const SPIN_MS = 4200;
     const qs = new URLSearchParams(location.search);
     let sb = null;
     let roomId = qs.get("roomId") || "";
@@ -182,6 +194,7 @@
     let cards = [];
     let busy = false;
     let rtSub = null;
+    let spinTimeout = null;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
@@ -223,9 +236,20 @@
       return roomInfo?.client_display_name || "Pareja";
     }
 
-    function applyNeedleAngle(deg) {
+    function applyNeedleAngle(deg, animate = true, durationMs = SPIN_MS) {
       const wrap = $("needleWrap");
-      if (wrap) wrap.style.setProperty("--deg", `${deg}deg`);
+      if (!wrap) return;
+      wrap.style.setProperty("--spin-ms", `${durationMs}ms`);
+      if (!animate) {
+        wrap.classList.add("instant");
+        wrap.style.setProperty("--deg", `${deg}deg`);
+        void wrap.offsetWidth;
+        wrap.classList.remove("instant");
+        return;
+      }
+      requestAnimationFrame(() => {
+        wrap.style.setProperty("--deg", `${deg}deg`);
+      });
     }
 
     async function loadContext() {
@@ -271,7 +295,7 @@
         .from("kova_vr_turns").select("*").eq("game_id", game.id)
         .order("turn_number", { ascending: false }).limit(1).maybeSingle();
       turn = (lastTurn && !["completed", "skipped"].includes(lastTurn.status)) ? lastTurn : null;
-      if (turn) applyNeedleAngle(turn.angle_deg || 0);
+      if (turn) applyNeedleAngle(turn.angle_deg || 0, false);
     }
 
     function pickCard(deck) {
@@ -281,6 +305,26 @@
       const sameKind = cards.filter(c => c.kind === kind);
       if (sameKind.length) return sameKind[Math.floor(Math.random() * sameKind.length)];
       return cards[Math.floor(Math.random() * cards.length)] || null;
+    }
+
+    function scheduleTurnReveal(turnId, nextNum) {
+      clearTimeout(spinTimeout);
+      $("wheelArena").classList.add("spinning");
+      spinTimeout = setTimeout(async () => {
+        if (!turn || turn.id !== turnId) { busy = false; $("wheelArena").classList.remove("spinning"); return; }
+        const { data: upd } = await sb
+          .from("kova_vr_turns")
+          .update({ status: "awaiting_proof" })
+          .eq("id", turn.id).select().single();
+        if (upd) turn = upd;
+        await sb.from("kova_vr_games")
+          .update({ total_rounds: nextNum, updated_at: new Date().toISOString() })
+          .eq("id", game.id);
+        game.total_rounds = nextNum;
+        busy = false;
+        $("wheelArena").classList.remove("spinning");
+        render();
+      }, SPIN_MS + 180);
     }
 
     async function spinNeedle() {
@@ -295,13 +339,12 @@
       const card = pickCard(deck);
       if (!card) { busy = false; return; }
 
-      const jitter = (Math.random() * 44) - 22;
+      const extraTurns = 8 + Math.floor(Math.random() * 4); // 8 a 11 vueltas completas
+      const jitter = (Math.random() * 46) - 23;
       const prevDeg = Number(turn?.angle_deg || 0);
-      const targetDeg = prevDeg + 1080 + ((meta.baseDeg + jitter - (prevDeg % 360) + 360) % 360);
+      const targetDeg = prevDeg + (extraTurns * 360) + ((meta.baseDeg + jitter - (prevDeg % 360) + 360) % 360);
       const nextNum = (game.total_rounds || 0) + 1;
       const otherId = (game.player_b_id && game.turn_player_id === game.player_a_id) ? game.player_b_id : game.player_a_id;
-
-      applyNeedleAngle(targetDeg);
 
       const { data: created } = await sb
         .from("kova_vr_turns")
@@ -313,28 +356,16 @@
           angle_deg: targetDeg, status: "spinning"
         }).select().single();
       turn = created;
+      applyNeedleAngle(targetDeg, true, SPIN_MS);
       render();
-
-      setTimeout(async () => {
-        if (!turn) { busy = false; return; }
-        const { data: upd } = await sb
-          .from("kova_vr_turns")
-          .update({ status: "awaiting_proof" })
-          .eq("id", turn.id).select().single();
-        if (upd) turn = upd;
-        await sb.from("kova_vr_games")
-          .update({ total_rounds: nextNum, updated_at: new Date().toISOString() })
-          .eq("id", game.id);
-        game.total_rounds = nextNum;
-        busy = false;
-        render();
-      }, 2250);
+      scheduleTurnReveal(turn.id, nextNum);
     }
 
     async function closeTurn(completed) {
-      // Solo quien NO es el actor del turno puede marcar cumplido o saltar
       if (!turn || !game || busy || getActorId() === turn.actor_id) return;
       busy = true;
+      clearTimeout(spinTimeout);
+      $("wheelArena").classList.remove("spinning");
       try {
         const nextActor = (game.player_b_id && game.turn_player_id === game.player_a_id) ? game.player_b_id : game.player_a_id;
         await sb.from("kova_vr_turns")
@@ -363,9 +394,12 @@
       $("roundNum").textContent = String(game.total_rounds || 0);
       $("doneNum").textContent = String(game.completed_count || 0);
 
+      const isSpinning = !!(turn && turn.status === "spinning");
       const showCard = !!(turn && ["awaiting_proof", "awaiting_review"].includes(turn.status));
+      $("wheelArena").classList.toggle("spinning", isSpinning || busy);
       $("stage").classList.toggle("has-card", showCard);
-      $("spinBtn").disabled = busy || showCard || !isTurnPlayer;
+      $("spinBtn").disabled = busy || isSpinning || showCard || !isTurnPlayer;
+      $("spinBtn").textContent = isSpinning ? "GIRANDO…" : "GIRAR";
 
       if (!showCard) {
         $("cardOverlay").innerHTML = "";
@@ -411,10 +445,14 @@
           const n = p.new;
           if (!n || !game || n.game_id !== game.id) return;
           if (["completed", "skipped"].includes(n.status)) {
+            clearTimeout(spinTimeout);
+            $("wheelArena").classList.remove("spinning");
             turn = null;
           } else {
+            const isNewSpin = n.status === "spinning" && (!turn || turn.id !== n.id || turn.angle_deg !== n.angle_deg);
             turn = n;
-            applyNeedleAngle(n.angle_deg || 0);
+            applyNeedleAngle(n.angle_deg || 0, isNewSpin, SPIN_MS);
+            if (n.status === "spinning") scheduleTurnReveal(n.id, n.turn_number);
           }
           render();
         }).subscribe();
