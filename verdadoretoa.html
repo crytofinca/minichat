@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kova · Configurar Verdad o Reto +18</title>
+  <style>
+    :root {
+      --bg: #0b1216;
+      --surface: #111a20;
+      --surface-2: #19252e;
+      --surface-3: #233440;
+      --border: rgba(255,255,255,0.09);
+      --text: #eef3f6;
+      --muted: #8b9ca8;
+      --accent: #00c49a;
+      --accent-dark: #06211c;
+      --green: #16a34a;
+      --red: #e11d48;
+      --blue: #0284c7;
+      --yellow: #eab308;
+      --danger: #f15c6d;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13.5px;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px;
+    }
+    .top h1 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .sub { font-size: 11.5px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-title { font-size: 12.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 9px; padding: 8px 10px; font-size: 13px; outline: none; font-family: inherit;
+    }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .btn {
+      border: 0; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; background: var(--surface-2); color: var(--text); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn.primary { background: var(--accent); color: var(--accent-dark); }
+    .btn.warn { background: rgba(245,185,66,0.16); color: #ffd166; }
+    .btn.danger { background: rgba(241,92,109,0.16); color: #fca5a5; }
+    .btn.sm { padding: 5px 8px; font-size: 11.5px; border-radius: 7px; }
+    .cfg-panel { display: none; }
+    .cfg-panel.open { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .tab.active { border-color: var(--accent); color: var(--text); background: rgba(0,196,154,0.14); }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-bar input { flex: 1; min-width: 180px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 7px 10px; outline: none; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .item.inactive { opacity: 0.6; border-style: dashed; }
+    .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 10.5px; font-weight: 900; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+    .b-green  { background: rgba(22,163,74,0.22); color: #86efac; }
+    .b-red    { background: rgba(225,29,72,0.24); color: #fda4af; }
+    .b-blue   { background: rgba(2,132,199,0.24); color: #7dd3fc; }
+    .b-yellow { background: rgba(234,179,8,0.22); color: #fde047; }
+    .proof-tag { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .prompt { font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+    .game-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .stats strong { color: var(--text); }
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(16px);
+      background: var(--surface-3); color: var(--text); padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty { text-align: center; color: var(--muted); padding: 20px 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>⚙️ Configurar · Verdad o Reto +18</h1>
+        <div class="sub" id="connStatus">Conectando a Supabase…</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="toggleCfgBtn">🔑 Conexión</button>
+        <button type="button" class="btn warn" id="seedPackBtn">⚡ Cargar pack +18</button>
+        <button type="button" class="btn" id="reloadBtn">↻ Recargar</button>
+      </div>
+    </header>
+
+    <section class="card cfg-panel" id="cfgPanel">
+      <div class="field">
+        <label>Supabase URL</label>
+        <input id="sbUrlInput" type="text" />
+      </div>
+      <div class="field">
+        <label>Service Role Key</label>
+        <input id="sbRoleInput" type="password" />
+      </div>
+      <div class="actions" style="align-items:flex-end">
+        <button type="button" class="btn primary" id="saveCfgBtn">Guardar</button>
+        <button type="button" class="btn" id="resetCfgBtn">Por defecto</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <form class="card" id="cardForm">
+          <div class="card-title" id="formTitle">Nueva tarjeta</div>
+          <div class="row2">
+            <div class="field">
+              <label>Mazo (dirección)</label>
+              <select id="cDeck">
+                <option value="green">Verde (← Verdad +18)</option>
+                <option value="red">Rojo (→ Sin filtro)</option>
+                <option value="blue">Azul (↑ Reto hot)</option>
+                <option value="yellow">Amarillo (↓ Reto normal)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Prueba obligatoria</label>
+              <select id="cProof">
+                <option value="text">Texto</option>
+                <option value="photo">Foto</option>
+                <option value="audio">Audio</option>
+                <option value="any">Cualquiera</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Pregunta o reto (general, sin nombres)</label>
+            <textarea id="cPrompt" placeholder="Ej: Manda un audio de 5 segundos diciendo tu fantasía más loca..." required></textarea>
+          </div>
+          <label class="check-row">
+            <input id="cActive" type="checkbox" checked />
+            <span>Activa en la ruleta</span>
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primary" style="flex:1">💾 Guardar tarjeta</button>
+            <button type="button" class="btn" id="cancelEditBtn">Limpiar</button>
+          </div>
+        </form>
+
+        <section class="card">
+          <div class="card-title">Sala / Partida infinita</div>
+          <div class="field">
+            <label>Room ID</label>
+            <div class="actions">
+              <input id="roomIdInput" type="text" placeholder="uuid de la sala" style="flex:1" />
+              <button type="button" class="btn sm" id="loadGameBtn">Cargar</button>
+            </div>
+          </div>
+          <div class="game-box" id="gameBox">
+            <div class="sub">Ingresa un <code>roomId</code> o ábrelo con <code>?roomId=...</code>.</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-title">Banco de tarjetas (<span id="countLbl">0</span>)</div>
+        <div class="tabs" id="deckTabs">
+          <button type="button" class="tab active" data-deck="all">Todas</button>
+          <button type="button" class="tab" data-deck="green">🟢 Verde</button>
+          <button type="button" class="tab" data-deck="red">🔴 Rojo</button>
+          <button type="button" class="tab" data-deck="blue">🔵 Azul</button>
+          <button type="button" class="tab" data-deck="yellow">🟡 Amarillo</button>
+        </div>
+        <div class="filter-bar">
+          <input id="searchInput" type="search" placeholder="Buscar texto de tarjeta..." />
+        </div>
+        <div class="list" id="cardsList">
+          <div class="empty">Cargando…</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const CFG_KEY = "kova_role_cfg_v1";
+    const DEFAULT_SB_URL = "https://wpxwrmgdimxglcykqfwx.supabase.co";
+    const DEFAULT_SB_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweHdybWdkaW14Z2xjeWtxZnd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzU2NTAwNCwiZXhwIjoyMTEzMTQxMDA0fQ.F2-3x4o1l4sVbPkzKfHZUKrYIBUjr4ng-TnuoFxYlxE";
+
+    const DECK_INFO = {
+      green:  { label: "Verde · Verdad +18",     cls: "b-green",  kind: "truth" },
+      red:    { label: "Rojo · Sin filtro",      cls: "b-red",    kind: "truth" },
+      blue:   { label: "Azul · Reto hot",        cls: "b-blue",   kind: "dare"  },
+      yellow: { label: "Amarillo · Reto normal", cls: "b-yellow", kind: "dare"  }
+    };
+
+    const EXTRA_PACK = [
+      { deck: "green",  kind: "truth", proof_type: "text",  prompt: "¿Cuál es el lugar más raro donde te ha dado ganas?" },
+      { deck: "red",    kind: "truth", proof_type: "text",  prompt: "Sin censura: ¿qué es lo más sucio que has hecho o fantaseado?" },
+      { deck: "yellow", kind: "dare",  proof_type: "audio", prompt: "Manda un audio declarando amor eterno a una cuchara." },
+      { deck: "yellow", kind: "dare",  proof_type: "photo", prompt: "Tómate una foto poniendo cara de sorpresa extrema." },
+      { deck: "blue",   kind: "dare",  proof_type: "audio", prompt: "Graba un audio susurrando tu orden más atrevida." },
+      { deck: "blue",   kind: "dare",  proof_type: "photo", prompt: "Foto provocadora en el espejo tapando el rostro." }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+
+    const qs = new URLSearchParams(location.search);
+    let sb = null;
+    let cards = [];
+    let activeDeck = "all";
+    let editingId = null;
+    let currentGame = null;
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function readCfg() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+        return {
+          url: (raw?.url || DEFAULT_SB_URL).trim(),
+          roleKey: (raw?.serviceKey || raw?.roleKey || DEFAULT_SB_ROLE_KEY).trim()
+        };
+      } catch (_) {
+        return { url: DEFAULT_SB_URL, roleKey: DEFAULT_SB_ROLE_KEY };
+      }
+    }
+
+    function initSb() {
+      const cfg = readCfg();
+      $("sbUrlInput").value = cfg.url;
+      $("sbRoleInput").value = cfg.roleKey;
+      sb = window.supabase.createClient(cfg.url, cfg.roleKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+      $("connStatus").textContent = `Role conectada · ${cfg.url}`;
+    }
+
+    function resetForm() {
+      editingId = null;
+      $("formTitle").textContent = "Nueva tarjeta";
+      $("cardForm").reset();
+      $("cActive").checked = true;
+    }
+
+    function fillForm(c) {
+      editingId = c.id;
+      $("formTitle").textContent = "Editando tarjeta";
+      $("cDeck").value = c.deck;
+      $("cProof").value = c.proof_type || "text";
+      $("cPrompt").value = c.prompt || "";
+      $("cActive").checked = c.is_active !== false;
+      $("cardForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function loadCards() {
+      const { data, error } = await sb
+        .from("kova_vr_cards")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) {
+        $("cardsList").innerHTML = `<div class="empty">Error: ${esc(error.message)}</div>`;
+        return;
+      }
+      cards = Array.isArray(data) ? data : [];
+      renderCards();
+    }
+
+    function renderCards() {
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const filtered = cards.filter(c => {
+        if (activeDeck !== "all" && c.deck !== activeDeck) return false;
+        if (q && !String(c.prompt || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      $("countLbl").textContent = String(filtered.length);
+      if (!filtered.length) {
+        $("cardsList").innerHTML = `<div class="empty">No hay tarjetas para este filtro.</div>`;
+        return;
+      }
+      $("cardsList").innerHTML = filtered.map(c => {
+        const info = DECK_INFO[c.deck] || DECK_INFO.green;
+        return `
+          <div class="item ${c.is_active === false ? "inactive" : ""}">
+            <div class="item-head">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <span class="badge ${info.cls}">${info.label}</span>
+                <span class="proof-tag">Prueba: ${esc(c.proof_type)}</span>
+                <span class="proof-tag">${c.is_active === false ? "· Inactiva" : "· Activa"}</span>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn sm" data-edit="${c.id}">✏️</button>
+                <button type="button" class="btn sm warn" data-toggle="${c.id}">${c.is_active === false ? "Activar" : "Pausar"}</button>
+                <button type="button" class="btn sm danger" data-del="${c.id}">🗑️</button>
+              </div>
+            </div>
+            <div class="prompt">${esc(c.prompt)}</div>
+          </div>
+        `;
+      }).join("");
+
+      $("cardsList").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+        const c = cards.find(x => x.id === b.dataset.edit);
+        if (c) fillForm(c);
+      });
+      $("cardsList").querySelectorAll("[data-toggle]").forEach(b => b.onclick = async () => {
+        const c = cards.find(x => x.id === b.dataset.toggle);
+        if (!c) return;
+        const next = c.is_active === false;
+        const { error } = await sb.from("kova_vr_cards").update({ is_active: next }).eq("id", c.id);
+        if (error) return toast("Error al actualizar");
+        toast(next ? "Tarjeta activada" : "Tarjeta pausada");
+        await loadCards();
+      });
+      $("cardsList").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+        if (!confirm("¿Eliminar esta tarjeta?")) return;
+        const { error } = await sb.from("kova_vr_cards").delete().eq("id", b.dataset.del);
+        if (error) return toast("Error al eliminar");
+        if (editingId === b.dataset.del) resetForm();
+        toast("Eliminada");
+        await loadCards();
+      });
+    }
+
+    async function loadGame() {
+      const roomId = ($("roomIdInput").value || "").trim();
+      if (!roomId) return;
+      const { data } = await sb
+        .from("kova_vr_games")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      currentGame = data || null;
+      renderGame();
+    }
+
+    function renderGame() {
+      const box = $("gameBox");
+      if (!currentGame) {
+        box.innerHTML = `<div class="sub">No hay partida registrada para esa sala aún.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="stats">
+          <span>Estado: <strong>${esc(currentGame.status)}</strong></span>
+          <span>Rondas: <strong>${currentGame.total_rounds || 0}</strong></span>
+          <span>Hechos: <strong>${currentGame.completed_count || 0}</strong></span>
+          <span>Saltados: <strong>${currentGame.skipped_count || 0}</strong></span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn sm warn" id="toggleGameStatusBtn">${currentGame.status === "active" ? "Pausar" : "Reanudar"}</button>
+          <button type="button" class="btn sm" id="swapTurnBtn">⇄ Rotar turno</button>
+          <button type="button" class="btn sm danger" id="resetGameStatsBtn">↺ Reiniciar contadores</button>
+        </div>
+      `;
+      $("toggleGameStatusBtn").onclick = async () => {
+        const next = currentGame.status === "active" ? "paused" : "active";
+        const { data } = await sb.from("kova_vr_games").update({ status: next, updated_at: new Date().toISOString() }).eq("id", currentGame.id).select().single();
+        if (data) currentGame = data;
+        renderGame();
+      };
+      $("swapTurnBtn").onclick = async () => {
+        if (!currentGame.player_b_id) return toast("Falta jugador B");
+        const nextTurn = currentGame.turn_player_id === currentGame.player_a_id ? currentGame.player_b_id : currentGame.player_a_id;
+        const { data } = await sb.from("kova_vr_games").update({ turn_player_id: nextTurn, updated_at: new Date().toISOString() }).eq("id", currentGame.id).select().single();
+        if (data) currentGame = data;
+        toast("Turno rotado");
+        renderGame();
+      };
+      $("resetGameStatsBtn").onclick = async () => {
+        if (!confirm("¿Reiniciar rondas, hechos y saltados a 0?")) return;
+        const { data } = await sb.from("kova_vr_games").update({ total_rounds: 0, completed_count: 0, skipped_count: 0, updated_at: new Date().toISOString() }).eq("id", currentGame.id).select().single();
+        if (data) currentGame = data;
+        toast("Contadores reiniciados");
+        renderGame();
+      };
+    }
+
+    $("cardForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const deck = $("cDeck").value;
+      const payload = {
+        deck,
+        kind: DECK_INFO[deck]?.kind || "truth",
+        proof_type: $("cProof").value,
+        prompt: $("cPrompt").value.trim(),
+        is_active: $("cActive").checked
+      };
+      const res = editingId
+        ? await sb.from("kova_vr_cards").update(payload).eq("id", editingId)
+        : await sb.from("kova_vr_cards").insert(payload);
+      if (res.error) return toast("Error: " + res.error.message);
+      toast(editingId ? "Tarjeta actualizada" : "Tarjeta creada");
+      resetForm();
+      await loadCards();
+    });
+
+    $("cancelEditBtn").onclick = resetForm;
+    $("reloadBtn").onclick = async () => { await Promise.all([loadCards(), loadGame()]); toast("Actualizado"); };
+    $("loadGameBtn").onclick = loadGame;
+    $("searchInput").oninput = renderCards;
+    $("deckTabs").querySelectorAll("[data-deck]").forEach(b => b.onclick = () => {
+      activeDeck = b.dataset.deck;
+      $("deckTabs").querySelectorAll("[data-deck]").forEach(x => x.classList.toggle("active", x === b));
+      renderCards();
+    });
+
+    $("seedPackBtn").onclick = async () => {
+      if (!confirm("¿Insertar 6 tarjetas +18 generales extra en kova_vr_cards?")) return;
+      const { error } = await sb.from("kova_vr_cards").insert(EXTRA_PACK);
+      if (error) return toast("Error al cargar pack");
+      toast("Pack +18 agregado");
+      await loadCards();
+    };
+
+    $("toggleCfgBtn").onclick = () => $("cfgPanel").classList.toggle("open");
+    $("saveCfgBtn").onclick = async () => {
+      localStorage.setItem(CFG_KEY, JSON.stringify({
+        url: $("sbUrlInput").value.trim(),
+        serviceKey: $("sbRoleInput").value.trim()
+      }));
+      initSb();
+      await Promise.all([loadCards(), loadGame()]);
+      toast("Conexión guardada");
+    };
+    $("resetCfgBtn").onclick = async () => {
+      localStorage.removeItem(CFG_KEY);
+      initSb();
+      await Promise.all([loadCards(), loadGame()]);
+      toast("Conexión por defecto");
+    };
+
+    initSb();
+    const initialRoom = qs.get("roomId") || "";
+    if (initialRoom) { $("roomIdInput").value = initialRoom; loadGame(); }
+    loadCards();
+  </script>
+</body>
+</html>
