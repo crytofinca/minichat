@@ -42,6 +42,43 @@
     }
     @media (min-width: 861px) { :root { --bubble-max-w: 520px; } }
 
+    /* ---------- PANTALLA COYOTE / DECOY (MANUALIDADES Y ROSAS ETERNAS) ---------- */
+    .decoy-gate {
+      position: fixed; inset: 0; z-index: 250;
+      display: none; flex-direction: column;
+      background: #ffffff; color: #1f2428;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .decoy-gate.open { display: flex; }
+    .decoy-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 20px 14px;
+      border-bottom: 1px solid #eceff2; background: #ffffff; position: sticky; top: 0; z-index: 2;
+    }
+    .decoy-brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: #1f2428; }
+    .decoy-brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #d65a7a; }
+    .decoy-tag { font-size: 11px; font-weight: 600; color: #6c757d; background: #f6f7f9; padding: 5px 10px; border-radius: 999px; border: 1px solid #e9ecef; }
+    .decoy-main {
+      width: min(680px, 100%); margin: 0 auto;
+      padding: 36px 22px calc(44px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    .decoy-kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #b84a68; }
+    .decoy-title { margin: 0; font-size: clamp(26px, 6vw, 36px); line-height: 1.18; font-weight: 800; color: #16191d; letter-spacing: -0.02em; }
+    .decoy-lead { margin: 0; font-size: 15.5px; line-height: 1.65; color: #4a525a; }
+    .decoy-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 4px; }
+    .decoy-card { border: 1px solid #e8ecf0; border-radius: 14px; padding: 18px; background: #fcfcfd; display: flex; flex-direction: column; gap: 6px; }
+    .decoy-card strong { font-size: 14.5px; color: #16191d; }
+    .decoy-card span { font-size: 13px; line-height: 1.5; color: #5b646d; }
+    .decoy-footer-note {
+      margin-top: 6px; padding-top: 18px; border-top: 1px solid #edf0f3;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: #7a838c;
+    }
+    .decoy-back-btn { border: 1px solid #d7dde3; background: #ffffff; color: #2b3036; padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .decoy-back-btn:active { background: #f3f5f7; }
+
     .app {
       display: flex; flex-direction: column; width: 100%; height: 100dvh; overflow: hidden; position: relative;
       background:
@@ -115,27 +152,16 @@
       cursor: grab; touch-action: none; flex-shrink: 0;
     }
     .game-pip-bar:active { cursor: grabbing; }
-    .game-pip-title {
-      font-size: 10.5px; font-weight: 800; color: var(--text);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    .game-pip-title { font-size: 10.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .game-pip-controls { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-    .pip-btn {
-      width: 24px; height: 24px; border-radius: 50%; border: 0;
-      background: rgba(167, 139, 250, 0.14); color: var(--text);
-      font-size: 11px; display: grid; place-items: center; cursor: pointer;
-    }
+    .pip-btn { width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(167, 139, 250, 0.14); color: var(--text); font-size: 11px; display: grid; place-items: center; cursor: pointer; }
     .pip-btn:active { background: rgba(124, 58, 237, 0.45); }
     .pip-btn.danger { color: #ff8fa3; }
 
     .game-pip-body { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #0c0918; }
     .pip-frame-scaler { position: relative; width: 100%; height: 100%; transform: none !important; }
     .pip-frame-scaler iframe { width: 100%; height: 100%; border: 0; display: block; background: #0c0918; }
-    .pip-loading {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 11px; color: var(--muted); background: rgba(12, 9, 24, 0.72);
-      pointer-events: none; transition: opacity 0.2s ease;
-    }
+    .pip-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); background: rgba(12, 9, 24, 0.72); pointer-events: none; transition: opacity 0.2s ease; }
     .pip-loading.hidden { opacity: 0; }
 
     .pip-resize-handle {
@@ -362,59 +388,30 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow);
     }
-    .modal-head {
-      padding: 14px 16px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-      font-weight: 600; font-size: 15px; background: rgba(15, 11, 26, 0.85); gap: 8px; flex-wrap: wrap;
-    }
+    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; background: rgba(15, 11, 26, 0.85); gap: 8px; flex-wrap: wrap; }
     .modal-body { padding: 15px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: rgba(15, 11, 26, 0.85); }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; display: flex; justify-content: space-between; align-items: center; }
-    .field input {
-      width: 100%; background: rgba(25, 18, 41, 0.9);
-      border: 1px solid rgba(167, 139, 250, 0.18);
-      color: var(--text); padding: 11px 13px; border-radius: 12px; font-size: 14.5px; outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
+    .field input { width: 100%; background: rgba(25, 18, 41, 0.9); border: 1px solid rgba(167, 139, 250, 0.18); color: var(--text); padding: 11px 13px; border-radius: 12px; font-size: 14.5px; outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
     .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.24); }
     .field input::placeholder { color: rgba(152, 141, 176, 0.65); }
     .field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; padding: 0; border: 0; background: transparent; box-shadow: none; }
     .err-msg { color: #ff8fa3; font-size: 12px; min-height: 16px; }
 
-    /* Modal de inicio de sesión refinado */
     .login-modal {
-      width: min(390px, 100%);
-      border-radius: 22px;
-      background:
-        radial-gradient(ellipse 110% 55% at 50% 0%, rgba(124, 58, 237, 0.24), transparent 65%),
-        linear-gradient(180deg, #130d22 0%, #090611 100%);
+      width: min(390px, 100%); border-radius: 22px;
+      background: radial-gradient(ellipse 110% 55% at 50% 0%, rgba(124, 58, 237, 0.24), transparent 65%), linear-gradient(180deg, #130d22 0%, #090611 100%);
       border: 1px solid rgba(167, 139, 250, 0.28);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 40px rgba(91, 33, 182, 0.18);
     }
-    .login-head {
-      padding: 22px 20px 14px;
-      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
-      border-bottom: 1px solid rgba(167, 139, 250, 0.12);
-    }
-    .login-mark {
-      width: 46px; height: 46px; border-radius: 50%;
-      display: grid; place-items: center; font-size: 20px;
-      background: radial-gradient(circle at 35% 30%, rgba(196, 181, 253, 0.35), rgba(76, 29, 149, 0.65));
-      border: 1px solid rgba(196, 181, 253, 0.36);
-      box-shadow: 0 0 24px rgba(124, 58, 237, 0.45);
-    }
+    .login-head { padding: 22px 20px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; border-bottom: 1px solid rgba(167, 139, 250, 0.12); }
+    .login-mark { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; background: radial-gradient(circle at 35% 30%, rgba(196, 181, 253, 0.35), rgba(76, 29, 149, 0.65)); border: 1px solid rgba(196, 181, 253, 0.36); box-shadow: 0 0 24px rgba(124, 58, 237, 0.45); }
     .login-title { font-size: 17px; font-weight: 700; letter-spacing: 0.01em; color: var(--text); }
     .login-sub { font-size: 12px; color: var(--muted); }
     .login-body { padding: 18px 20px 8px; display: flex; flex-direction: column; gap: 13px; }
     .login-foot { padding: 10px 20px 20px; display: flex; }
-    .login-submit {
-      width: 100%; border: 0; border-radius: 13px; padding: 12px 16px;
-      font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #fff; cursor: pointer;
-      background: linear-gradient(135deg, #6d28d9 0%, #9333ea 55%, #a78bfa 100%);
-      box-shadow: 0 10px 26px rgba(109, 40, 217, 0.42);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
+    .login-submit { width: 100%; border: 0; border-radius: 13px; padding: 12px 16px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #fff; cursor: pointer; background: linear-gradient(135deg, #6d28d9 0%, #9333ea 55%, #a78bfa 100%); box-shadow: 0 10px 26px rgba(109, 40, 217, 0.42); transition: transform 0.12s ease, filter 0.15s ease; }
     .login-submit:active { transform: scale(0.98); filter: brightness(1.08); }
 
     .theme-preview { display: flex; flex-direction: column; gap: 6px; padding: 11px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
@@ -432,7 +429,6 @@
     .seg-btn { flex: 1; border: 1px solid transparent; background: var(--surface); color: var(--muted); padding: 9px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { background: rgba(124, 58, 237, 0.24); border-color: var(--border-strong); color: #ede9fe; }
 
-    /* ---------- VIEWERS ---------- */
     .lightbox, .once-viewer, .live-cam-modal { position: fixed; inset: 0; background: rgba(4, 3, 7, 0.98); display: none; flex-direction: column; z-index: 120; }
     .lightbox.open, .once-viewer.open, .live-cam-modal.open { display: flex; }
     .lightbox-top, .once-viewer-top, .live-cam-top { display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -450,6 +446,38 @@
   </style>
 </head>
 <body>
+  <!-- PANTALLA COYOTE / DECOY (SI ENTRAN CON Vity / 1234) -->
+  <section class="decoy-gate" id="decoyGate" aria-live="polite">
+    <div class="decoy-topbar">
+      <div class="decoy-brand">
+        <span class="decoy-brand-dot"></span>
+        <span>Taller Creativo · Manualidades</span>
+      </div>
+      <span class="decoy-tag">Próximamente</span>
+    </div>
+    <main class="decoy-main">
+      <div class="decoy-kicker">Aviso editorial</div>
+      <h1 class="decoy-title">Pronto estaremos subiendo nuevos tutoriales de manualidades y cursos gratuitos de hacer rosas eternas.</h1>
+      <p class="decoy-lead">
+        Estamos preparando el catálogo de clases paso a paso, guías de listón satinado, armado de ramos y técnicas de conservación para principiantes y emprendedores.
+      </p>
+      <div class="decoy-cards">
+        <div class="decoy-card">
+          <strong>Rosas eternas desde cero</strong>
+          <span>Cortes, sellado de pétalos, proporción de tallos y envoltura profesional sin costo.</span>
+        </div>
+        <div class="decoy-card">
+          <strong>Tutoriales de manualidades</strong>
+          <span>Detalles personalizados, centros de mesa y acabados limpios en video.</span>
+        </div>
+      </div>
+      <div class="decoy-footer-note">
+        <span>Sesión activa: <strong>Vity</strong> · Contenido en preparación</span>
+        <button type="button" class="decoy-back-btn" id="decoyBackBtn">Cambiar acceso</button>
+      </div>
+    </main>
+  </section>
+
   <div class="app" id="app">
     <header class="conv-top">
       <div class="conv-user">
@@ -487,7 +515,6 @@
 
       <div class="messages" id="messages"></div>
 
-      <!-- REPRODUCTOR PiP FLOTANTE (ANCHO COMPLETO + REDIMENSIONABLE) -->
       <div class="game-pip" id="gamePip">
         <div class="game-pip-bar" id="gamePipDragBar">
           <span class="game-pip-title" id="gamePipTitle">🎮 Juego</span>
@@ -569,15 +596,9 @@
   </div>
 
   <div class="live-cam-modal" id="liveCamModal">
-    <div class="live-cam-top">
-      <span style="font-weight:600;font-size:15px">Cámara</span>
-      <button class="icon-btn" id="liveCamCloseBtn">✕</button>
-    </div>
+    <div class="live-cam-top"><span style="font-weight:600;font-size:15px">Cámara</span><button class="icon-btn" id="liveCamCloseBtn">✕</button></div>
     <div class="live-cam-stage"><video id="liveCamVideo" autoplay playsinline muted></video></div>
-    <div class="live-cam-foot">
-      <button type="button" class="btn" id="liveCamSwitchBtn">🔄 Girar</button>
-      <button type="button" class="btn green" id="liveCamSnapBtn">📸 Capturar</button>
-    </div>
+    <div class="live-cam-foot"><button type="button" class="btn" id="liveCamSwitchBtn">🔄 Girar</button><button type="button" class="btn green" id="liveCamSnapBtn">📸 Capturar</button></div>
   </div>
 
   <div class="dropdown" id="menuDropdown">
@@ -594,9 +615,9 @@
   <div class="overlay open" id="loginModal">
     <div class="login-modal">
       <div class="login-head">
-        <div class="login-mark">✦</div>
+        <div class="login-mark">🌺</div>
         <div class="login-title">Villa Cristal</div>
-        <div class="login-sub">Acceso a tu línea privada</div>
+        <div class="login-sub">Gracias por elegirnos</div>
       </div>
       <div class="login-body">
         <div class="field"><label>Usuario</label><input id="loginUser" type="text" placeholder="Tu usuario asignado" autocomplete="username" /></div>
@@ -611,10 +632,7 @@
     <div class="modal">
       <div class="modal-head"><span>Salir del chat</span><button class="icon-btn" data-close="exitModal">✕</button></div>
       <div class="modal-body">¿Cerrar sesión y salir de esta línea privada?</div>
-      <div class="modal-foot">
-        <button class="btn" data-close="exitModal">Cancelar</button>
-        <button class="btn danger" id="confirmExitBtn">Salir ahora</button>
-      </div>
+      <div class="modal-foot"><button class="btn" data-close="exitModal">Cancelar</button><button class="btn danger" id="confirmExitBtn">Salir ahora</button></div>
     </div>
   </div>
 
@@ -622,10 +640,7 @@
     <div class="modal">
       <div class="modal-head"><span>Ajustes del chat</span><button class="icon-btn" data-close="themeModal">✕</button></div>
       <div class="modal-body">
-        <div class="theme-preview">
-          <div class="prev-b in" id="prevIn">Hola, ¿probamos el nuevo diseño?</div>
-          <div class="prev-b out" id="prevOut">Brutal, se ve limpio y moderno ✨</div>
-        </div>
+        <div class="theme-preview"><div class="prev-b in" id="prevIn">Hola, ¿probamos el nuevo diseño?</div><div class="prev-b out" id="prevOut">Brutal, se ve limpio y moderno ✨</div></div>
         <div class="field"><label><span>Tamaño de letra</span><strong id="fontSizeVal">14.5px</strong></label><input type="range" id="fontSizeRange" min="13" max="22" step="0.5" value="14.5" /></div>
         <div class="field"><label>Mis burbujas</label><div class="color-row"><div id="outSwatches" class="color-row"></div><label class="picker-chip"><input type="color" id="outCustomPicker" /><span>Otro</span></label></div></div>
         <div class="field"><label>Burbujas del admin</label><div class="color-row"><div id="inSwatches" class="color-row"></div><label class="picker-chip"><input type="color" id="inCustomPicker" /><span>Otro</span></label></div></div>
@@ -653,22 +668,12 @@
   <div class="overlay" id="emojiPickerModal">
     <div class="modal">
       <div class="modal-head"><span>Reacción</span><button class="icon-btn" data-close="emojiPickerModal">✕</button></div>
-      <div class="modal-body">
-        <div class="emoji-tabs" id="modalEmojiTabs"></div>
-        <div class="emoji-grid" id="modalEmojiGrid"></div>
-      </div>
+      <div class="modal-body"><div class="emoji-tabs" id="modalEmojiTabs"></div><div class="emoji-grid" id="modalEmojiGrid"></div></div>
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox">
-    <div class="lightbox-top"><span id="lightboxTitle" style="font-weight:600;font-size:14px">Vista ampliada</span><button class="icon-btn" id="lbCloseBtn">✕</button></div>
-    <div class="lightbox-stage" id="lightboxStage"></div>
-  </div>
-
-  <div class="once-viewer" id="onceViewer">
-    <div class="once-viewer-top"><span style="font-weight:600;font-size:14px">① Vista única</span><button class="btn green" id="onceCloseBtn">Cerrar y quemar</button></div>
-    <div class="once-viewer-stage" id="onceStage"></div>
-  </div>
+  <div class="lightbox" id="lightbox"><div class="lightbox-top"><span id="lightboxTitle" style="font-weight:600;font-size:14px">Vista ampliada</span><button class="icon-btn" id="lbCloseBtn">✕</button></div><div class="lightbox-stage" id="lightboxStage"></div></div>
+  <div class="once-viewer" id="onceViewer"><div class="once-viewer-top"><span style="font-weight:600;font-size:14px">① Vista única</span><button class="btn green" id="onceCloseBtn">Cerrar y quemar</button></div><div class="once-viewer-stage" id="onceStage"></div></div>
 
   <div class="emoji-rain-layer" id="emojiRainLayer"></div>
   <div class="toast" id="toast"></div>
@@ -680,6 +685,9 @@
     const THEME_KEY = "kova_client_theme_v1";
     const EMOJI_CACHE_KEY = "kova_client_emoji_cache_v3";
     const GAMES_CACHE_KEY = "kova_client_games_catalog_v1";
+    const DECOY_SESSION_KEY = "kova_client_decoy_mode_v1";
+    const DECOY_USER = "vity";
+    const DECOY_PASS = "1234";
     const EMOJI_CACHE_VERSION = 3;
     const LONG_PRESS_MS = 850;
     const LONG_PRESS_MOVE_PX = 10;
@@ -693,7 +701,6 @@
     const IN_COLORS = ["#191229","#1e1530","#231836","#161124","#261c38","#141021"];
     const CHECK_COLORS = ["#c4b5fd","#a78bfa","#e9d5ff","#f472b6","#38bdf8","#ffffff"];
 
-    // Catálogo dinámico directo desde public.kova_games_catalog (solo board_url, sin config_url)
     const GAMES_TABLE = "kova_games_catalog";
     let KOVA_GAMES = [];
 
@@ -712,9 +719,28 @@
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const fmtTime = (sec) => (!Number.isFinite(sec) || sec < 0) ? "0:00" : `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
     function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600); }
-    function renderAvatarContent(val, fallback = "🕶️") {
-      const v = (val || fallback || "🕶️").trim();
-      return /^(https?:\/\/|blob:|data:image\/)/i.test(v) ? `<img src="${esc(v)}" alt="avatar" loading="lazy" />` : esc(v);
+    function renderAvatarContent(val, fallback = "🕶️") { const v = (val || fallback || "🕶️").trim(); return /^(https?:\/\/|blob:|data:image\/)/i.test(v) ? `<img src="${esc(v)}" alt="avatar" loading="lazy" />` : esc(v); }
+
+    function isDecoyCreds(user, pass) {
+      return String(user || "").trim().toLowerCase() === DECOY_USER && String(pass || "").trim() === DECOY_PASS;
+    }
+    function activateDecoyScreen(persist = true) {
+      if (persist) { try { sessionStorage.setItem(DECOY_SESSION_KEY, "1"); } catch (_) {} }
+      closeAllPopups();
+      $("loginModal").classList.remove("open");
+      $("decoyGate").classList.add("open");
+      document.title = "Manualidades y Rosas Eternas · Próximamente";
+    }
+    function exitDecoyScreen() {
+      try { sessionStorage.removeItem(DECOY_SESSION_KEY); } catch (_) {}
+      $("decoyGate").classList.remove("open");
+      document.title = "Kova Studio Pro · Chat";
+      if (!session) {
+        $("loginUser").value = "";
+        $("loginPass").value = "";
+        $("loginErr").textContent = "";
+        $("loginModal").classList.add("open");
+      }
     }
 
     function triggerEmojiRain(emoji, opts = {}) {
@@ -812,97 +838,42 @@
     function isDeletedRow(m) { return !!(m?.deleted_for_everyone || m?.is_deleted || m?.deleted_at); }
     async function getSignedUrl(path, ttl = 600) { if (!sbClient || !path) return ""; const { data, error } = await sbClient.storage.from(STORAGE_BUCKET).createSignedUrl(path, ttl); return error ? "" : (data?.signedUrl || ""); }
 
-    /* ---------------- CATÁLOGO DE JUEGOS: public.kova_games_catalog ---------------- */
-    function getGameById(gameId) {
-      return KOVA_GAMES.find(g => g.id === gameId) || null;
-    }
-    function loadGamesCache() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(GAMES_CACHE_KEY) || "null");
-        return Array.isArray(raw) && raw.length ? raw : null;
-      } catch (_) { return null; }
-    }
-    function saveGamesCache(list) {
-      try { localStorage.setItem(GAMES_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
-    }
+    function getGameById(gameId) { return KOVA_GAMES.find(g => g.id === gameId) || null; }
+    function loadGamesCache() { try { const raw = JSON.parse(localStorage.getItem(GAMES_CACHE_KEY) || "null"); return Array.isArray(raw) && raw.length ? raw : null; } catch (_) { return null; } }
+    function saveGamesCache(list) { try { localStorage.setItem(GAMES_CACHE_KEY, JSON.stringify(list)); } catch (_) {} }
     async function fetchGamesCatalog() {
       if (!sbClient) return null;
       try {
-        const { data, error } = await sbClient
-          .from(GAMES_TABLE)
-          .select("id,name,icon,board_url,theme,is_active,sort_order")
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true });
+        const { data, error } = await sbClient.from(GAMES_TABLE).select("id,name,icon,board_url,theme,is_active,sort_order").eq("is_active", true).order("sort_order", { ascending: true });
         if (error || !Array.isArray(data)) return null;
-        return data
-          .filter(r => r && r.board_url)
-          .map(r => ({
-            id: String(r.id),
-            name: String(r.name || r.id),
-            icon: String(r.icon || "🎮"),
-            boardUrl: String(r.board_url).trim(),
-            theme: String(r.theme || "default")
-          }));
-      } catch (_) {
-        return null;
-      }
+        return data.filter(r => r && r.board_url).map(r => ({ id: String(r.id), name: String(r.name || r.id), icon: String(r.icon || "🎮"), boardUrl: String(r.board_url).trim(), theme: String(r.theme || "default") }));
+      } catch (_) { return null; }
     }
     async function loadGameUrls(force = false) {
-      if (!force) {
-        const cached = loadGamesCache();
-        if (cached?.length) KOVA_GAMES = cached;
-      }
+      if (!force) { const cached = loadGamesCache(); if (cached?.length) KOVA_GAMES = cached; }
       const remote = await fetchGamesCatalog();
-      if (remote && remote.length) {
-        KOVA_GAMES = remote;
-        saveGamesCache(remote);
-      } else if (force) {
-        KOVA_GAMES = [];
-        localStorage.removeItem(GAMES_CACHE_KEY);
-      }
+      if (remote && remote.length) { KOVA_GAMES = remote; saveGamesCache(remote); }
+      else if (force) { KOVA_GAMES = []; localStorage.removeItem(GAMES_CACHE_KEY); }
       return KOVA_GAMES;
     }
     function subscribeGamesCatalog() {
       if (!sbClient || gamesChannel) return;
-      gamesChannel = sbClient
-        .channel("kova-games-catalog-rt")
-        .on("postgres_changes", { event: "*", schema: "public", table: GAMES_TABLE }, () => {
-          loadGameUrls(true);
-        })
-        .subscribe();
+      gamesChannel = sbClient.channel("kova-games-catalog-rt").on("postgres_changes", { event: "*", schema: "public", table: GAMES_TABLE }, () => { loadGameUrls(true); }).subscribe();
     }
 
-    /* ---------------- PiP FLOTANTE ---------------- */
     function parseGameInvite(text) { try { const d = JSON.parse(text || "{}"); return d?.type === "game_invite" ? d : null; } catch (_) { return null; } }
     function parseGameResult(text) { try { const d = JSON.parse(text || "{}"); return d?.type === "game_result" ? d : null; } catch (_) { return null; } }
 
-    function closeAllPopups() {
-      $("menuDropdown").classList.remove("open");
-      $("attachPop").classList.remove("open");
-      $("gamePickPop").classList.remove("open");
-    }
+    function closeAllPopups() { $("menuDropdown").classList.remove("open"); $("attachPop").classList.remove("open"); $("gamePickPop").classList.remove("open"); }
 
     async function toggleGamePickPop() {
-      const pop = $("gamePickPop");
-      const isOpen = pop.classList.contains("open");
+      const pop = $("gamePickPop"), isOpen = pop.classList.contains("open");
       closeAllPopups();
       if (isOpen) return;
-
       await loadGameUrls(true);
-      if (!KOVA_GAMES.length) {
-        $("gamePickList").innerHTML = `<div class="emoji-empty">Sin juegos activos en kova_games_catalog</div>`;
-        pop.classList.add("open");
-        return;
-      }
-      $("gamePickList").innerHTML = KOVA_GAMES.map(g =>
-        `<button type="button" data-req-game="${esc(g.id)}">${esc(g.icon)} ${esc(g.name)}</button>`
-      ).join("");
-      $("gamePickList").querySelectorAll("[data-req-game]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          pop.classList.remove("open");
-          await sendGameInvite(btn.dataset.reqGame);
-        });
-      });
+      if (!KOVA_GAMES.length) { $("gamePickList").innerHTML = `<div class="emoji-empty">Sin juegos activos en kova_games_catalog</div>`; pop.classList.add("open"); return; }
+      $("gamePickList").innerHTML = KOVA_GAMES.map(g => `<button type="button" data-req-game="${esc(g.id)}">${esc(g.icon)} ${esc(g.name)}</button>`).join("");
+      $("gamePickList").querySelectorAll("[data-req-game]").forEach(btn => btn.addEventListener("click", async () => { pop.classList.remove("open"); await sendGameInvite(btn.dataset.reqGame); }));
       pop.classList.add("open");
     }
 
@@ -910,125 +881,62 @@
       if (!session?.roomId) return toast("Conecta tu sesión primero");
       const game = getGameById(gameId);
       if (!game) return toast("Juego no disponible en catálogo");
-      const payload = JSON.stringify({
-        type: "game_invite",
-        gameId: game.id,
-        gameName: game.name,
-        icon: game.icon,
-        boardUrl: game.boardUrl,
-        theme: game.theme,
-        status: "pending"
-      });
+      const payload = JSON.stringify({ type: "game_invite", gameId: game.id, gameName: game.name, icon: game.icon, boardUrl: game.boardUrl, theme: game.theme, status: "pending" });
       await pushMsg({ kind: "text", text: payload, replyTo: replyTarget });
-      replyTarget = null;
-      $("replyBanner").classList.remove("open");
-      toast(`Solicitud enviada: ${game.name}`);
+      replyTarget = null; $("replyBanner").classList.remove("open"); toast(`Solicitud enviada: ${game.name}`);
     }
 
     function applyPipGeometry() {
       const pip = $("gamePip"), wrap = $("messagesWrap");
-      const maxW = Math.max(152, wrap.clientWidth - 16);
-      const maxH = Math.max(170, wrap.clientHeight - 16);
-      pipW = Math.max(152, Math.min(maxW, pipW));
-      pipH = Math.max(170, Math.min(maxH, pipH));
-      pip.style.setProperty("--pip-w", `${pipW}px`);
-      pip.style.setProperty("--pip-h", `${pipH}px`);
-      const maxLeft = Math.max(0, wrap.clientWidth - pipW - 16);
-      const maxBottom = Math.max(0, wrap.clientHeight - pipH - 16);
-      pipX = Math.max(-maxLeft, Math.min(0, pipX));
-      pipY = Math.max(0, Math.min(maxBottom, pipY));
-      pip.style.setProperty("--pip-x", `${pipX}px`);
-      pip.style.setProperty("--pip-y", `${pipY}px`);
+      const maxW = Math.max(152, wrap.clientWidth - 16), maxH = Math.max(170, wrap.clientHeight - 16);
+      pipW = Math.max(152, Math.min(maxW, pipW)); pipH = Math.max(170, Math.min(maxH, pipH));
+      pip.style.setProperty("--pip-w", `${pipW}px`); pip.style.setProperty("--pip-h", `${pipH}px`);
+      const maxLeft = Math.max(0, wrap.clientWidth - pipW - 16), maxBottom = Math.max(0, wrap.clientHeight - pipH - 16);
+      pipX = Math.max(-maxLeft, Math.min(0, pipX)); pipY = Math.max(0, Math.min(maxBottom, pipY));
+      pip.style.setProperty("--pip-x", `${pipX}px`); pip.style.setProperty("--pip-y", `${pipY}px`);
     }
     function syncPipState() {
       const pip = $("gamePip");
-      pip.classList.toggle("open", pipOpen && !pipMinimized);
-      pip.classList.toggle("fullscreen", pipFullscreen);
+      pip.classList.toggle("open", pipOpen && !pipMinimized); pip.classList.toggle("fullscreen", pipFullscreen);
       $("gameFloatChip").classList.toggle("open", pipOpen && pipMinimized);
-      $("pipFullBtn").textContent = pipFullscreen ? "🗗" : "⛶";
-      applyPipGeometry();
+      $("pipFullBtn").textContent = pipFullscreen ? "🗗" : "⛶"; applyPipGeometry();
     }
     function buildGameUrl(baseUrl, gameId, inviteMsgId) {
-      const game = getGameById(gameId);
-      const raw = String(baseUrl || game?.boardUrl || "").trim();
+      const game = getGameById(gameId), raw = String(baseUrl || game?.boardUrl || "").trim();
       if (!raw) return "";
       const sep = raw.includes("?") ? "&" : "?";
       return `${raw}${sep}roomId=${encodeURIComponent(session.roomId)}&gameId=${encodeURIComponent(gameId)}&inviteMsgId=${encodeURIComponent(inviteMsgId || "")}&mode=play&embed=pip`;
     }
     function openInchatGameBoard(gameId, inviteMsgId = "", customUrl = "") {
       if (!session?.roomId) return toast("Conecta tu sesión");
-      const game = getGameById(gameId);
-      const src = buildGameUrl(customUrl || game?.boardUrl, gameId, inviteMsgId);
+      const game = getGameById(gameId), src = buildGameUrl(customUrl || game?.boardUrl, gameId, inviteMsgId);
       if (!src) return toast("No se encontró la URL del juego en kova_games_catalog");
-
       const wrap = $("messagesWrap");
-      pipW = Math.min(Math.max(240, Math.round(wrap.clientWidth * 0.72)), 380);
-      pipH = Math.min(Math.max(300, Math.round(wrap.clientHeight * 0.62)), 540);
+      pipW = Math.min(Math.max(240, Math.round(wrap.clientWidth * 0.72)), 380); pipH = Math.min(Math.max(300, Math.round(wrap.clientHeight * 0.62)), 540);
       pipX = 0; pipY = 0; pipOpen = true; pipMinimized = false; pipFullscreen = false;
       $("gamePipTitle").textContent = `${game?.icon || "🎮"} ${game?.name || "Juego"}`;
-
-      currentGameUrl = src;
-      $("pipLoading").classList.remove("hidden");
-
+      currentGameUrl = src; $("pipLoading").classList.remove("hidden");
       const frame = $("inchatGameFrame");
       frame.onload = () => {
         $("pipLoading").classList.add("hidden");
-        try {
-          frame.contentWindow?.postMessage({
-            type: "KOVA_GAME_BOARD_INIT",
-            mode: "play", embed: "pip", gameId, gameTheme: game?.theme || "default",
-            inviteMsgId, roomId: session.roomId, actorId: session.userId
-          }, "*");
-        } catch (_) {}
+        try { frame.contentWindow?.postMessage({ type: "KOVA_GAME_BOARD_INIT", mode: "play", embed: "pip", gameId, gameTheme: game?.theme || "default", inviteMsgId, roomId: session.roomId, actorId: session.userId }, "*"); } catch (_) {}
       };
-      frame.src = src;
-      syncPipState();
+      frame.src = src; syncPipState();
     }
 
     (() => {
       const bar = $("gamePipDragBar"), pip = $("gamePip"), wrap = $("messagesWrap");
       let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
-      bar.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button") || pipFullscreen) return;
-        drag = true; sx = e.clientX; sy = e.clientY; ox = pipX; oy = pipY;
-        bar.setPointerCapture?.(e.pointerId);
-      });
-      bar.addEventListener("pointermove", (e) => {
-        if (!drag) return;
-        const maxLeft = Math.max(0, wrap.clientWidth - pip.offsetWidth - 16);
-        const maxBottom = Math.max(0, wrap.clientHeight - pip.offsetHeight - 16);
-        pipX = Math.max(-maxLeft, Math.min(0, ox + (e.clientX - sx)));
-        pipY = Math.max(0, Math.min(maxBottom, oy + (e.clientY - sy)));
-        pip.style.setProperty("--pip-x", `${pipX}px`);
-        pip.style.setProperty("--pip-y", `${pipY}px`);
-      });
-      bar.addEventListener("pointerup", () => { drag = false; });
-      bar.addEventListener("pointercancel", () => { drag = false; });
+      bar.addEventListener("pointerdown", (e) => { if (e.target.closest("button") || pipFullscreen) return; drag = true; sx = e.clientX; sy = e.clientY; ox = pipX; oy = pipY; bar.setPointerCapture?.(e.pointerId); });
+      bar.addEventListener("pointermove", (e) => { if (!drag) return; const maxLeft = Math.max(0, wrap.clientWidth - pip.offsetWidth - 16), maxBottom = Math.max(0, wrap.clientHeight - pip.offsetHeight - 16); pipX = Math.max(-maxLeft, Math.min(0, ox + (e.clientX - sx))); pipY = Math.max(0, Math.min(maxBottom, oy + (e.clientY - sy))); pip.style.setProperty("--pip-x", `${pipX}px`); pip.style.setProperty("--pip-y", `${pipY}px`); });
+      bar.addEventListener("pointerup", () => { drag = false; }); bar.addEventListener("pointercancel", () => { drag = false; });
     })();
-
     (() => {
       const handle = $("pipResizeHandle"), wrap = $("messagesWrap");
       let resizing = false, sx = 0, sy = 0, sw = 0, sh = 0, ox = 0;
-      handle.addEventListener("pointerdown", (e) => {
-        if (pipFullscreen) return;
-        e.stopPropagation();
-        resizing = true; sx = e.clientX; sy = e.clientY; sw = pipW; sh = pipH; ox = pipX;
-        handle.setPointerCapture?.(e.pointerId);
-      });
-      handle.addEventListener("pointermove", (e) => {
-        if (!resizing) return;
-        const dx = sx - e.clientX, dy = e.clientY - sy;
-        const maxW = Math.max(152, wrap.clientWidth - 16);
-        const nextW = Math.max(152, Math.min(maxW, sw + dx));
-        const deltaW = nextW - sw;
-        const maxLeft = Math.max(0, wrap.clientWidth - nextW - 16);
-        pipW = nextW;
-        pipH = Math.max(170, Math.min(wrap.clientHeight - 16, sh + dy));
-        pipX = Math.max(-maxLeft, Math.min(0, ox - deltaW));
-        applyPipGeometry();
-      });
-      handle.addEventListener("pointerup", () => { resizing = false; });
-      handle.addEventListener("pointercancel", () => { resizing = false; });
+      handle.addEventListener("pointerdown", (e) => { if (pipFullscreen) return; e.stopPropagation(); resizing = true; sx = e.clientX; sy = e.clientY; sw = pipW; sh = pipH; ox = pipX; handle.setPointerCapture?.(e.pointerId); });
+      handle.addEventListener("pointermove", (e) => { if (!resizing) return; const dx = sx - e.clientX, dy = e.clientY - sy, maxW = Math.max(152, wrap.clientWidth - 16), nextW = Math.max(152, Math.min(maxW, sw + dx)), deltaW = nextW - sw, maxLeft = Math.max(0, wrap.clientWidth - nextW - 16); pipW = nextW; pipH = Math.max(170, Math.min(wrap.clientHeight - 16, sh + dy)); pipX = Math.max(-maxLeft, Math.min(0, ox - deltaW)); applyPipGeometry(); });
+      handle.addEventListener("pointerup", () => { resizing = false; }); handle.addEventListener("pointercancel", () => { resizing = false; });
     })();
 
     $("pipReloadBtn").addEventListener("click", () => { if (!currentGameUrl) return; $("pipLoading").classList.remove("hidden"); $("inchatGameFrame").src = currentGameUrl; });
@@ -1036,106 +944,40 @@
     $("pipMinBtn").addEventListener("click", () => { pipMinimized = true; pipFullscreen = false; syncPipState(); });
     $("gameFloatChip").addEventListener("click", () => { pipMinimized = false; syncPipState(); });
     $("pipCloseBtn").addEventListener("click", () => { pipOpen = false; pipMinimized = false; pipFullscreen = false; currentGameUrl = ""; $("inchatGameFrame").src = "about:blank"; syncPipState(); });
-    document.querySelectorAll("[data-laugh]").forEach(btn => btn.addEventListener("click", async () => {
-      if (session?.roomId) {
-        triggerEmojiRain(btn.dataset.laugh, { count: 14, durMin: 2.0, durMax: 3.1 });
-        await pushMsg({ kind: "text", text: btn.dataset.laugh });
-      }
-    }));
+    document.querySelectorAll("[data-laugh]").forEach(btn => btn.addEventListener("click", async () => { if (session?.roomId) { triggerEmojiRain(btn.dataset.laugh, { count: 14, durMin: 2.0, durMax: 3.1 }); await pushMsg({ kind: "text", text: btn.dataset.laugh }); } }));
     window.addEventListener("resize", applyPipGeometry);
 
-    /* ---------------- EMOJI CACHE + FALLBACK TOLERANTE A RLS ---------------- */
-    function loadEmojiCache() {
-      try {
-        const r = localStorage.getItem(EMOJI_CACHE_KEY);
-        if (!r) return null;
-        const c = JSON.parse(r);
-        return (c?.version === EMOJI_CACHE_VERSION && Array.isArray(c.cats) && Array.isArray(c.stickers)) ? c : null;
-      } catch (_) { return null; }
-    }
-    function saveEmojiCache(cats, stickers) {
-      try { localStorage.setItem(EMOJI_CACHE_KEY, JSON.stringify({ version: EMOJI_CACHE_VERSION, cats, stickers, ts: Date.now() })); } catch (_) {}
-    }
+    function loadEmojiCache() { try { const r = localStorage.getItem(EMOJI_CACHE_KEY); if (!r) return null; const c = JSON.parse(r); return (c?.version === EMOJI_CACHE_VERSION && Array.isArray(c.cats) && Array.isArray(c.stickers)) ? c : null; } catch (_) { return null; } }
+    function saveEmojiCache(cats, stickers) { try { localStorage.setItem(EMOJI_CACHE_KEY, JSON.stringify({ version: EMOJI_CACHE_VERSION, cats, stickers, ts: Date.now() })); } catch (_) {} }
     async function fetchEmojisFromDb() {
       if (!sbClient) return null;
-      let catsData = [], emojisData = [], stickersData = [];
-      let anyOk = false;
-
-      try {
-        const r = await sbClient.from("kova_emoji_categories").select("*").order("sort_order", { ascending: true });
-        if (!r.error && Array.isArray(r.data) && r.data.length) { catsData = r.data; anyOk = true; }
-      } catch (_) {}
-
-      try {
-        const r = await sbClient.from("kova_emojis").select("*").order("sort_order", { ascending: true });
-        if (!r.error && Array.isArray(r.data) && r.data.length) { emojisData = r.data; anyOk = true; }
-      } catch (_) {}
-
-      try {
-        const r = await sbClient.from("kova_stickers").select("*").order("sort_order", { ascending: true });
-        if (!r.error && Array.isArray(r.data) && r.data.length) { stickersData = r.data; anyOk = true; }
-      } catch (_) {}
-
+      let catsData = [], emojisData = [], stickersData = [], anyOk = false;
+      try { const r = await sbClient.from("kova_emoji_categories").select("*").order("sort_order", { ascending: true }); if (!r.error && Array.isArray(r.data) && r.data.length) { catsData = r.data; anyOk = true; } } catch (_) {}
+      try { const r = await sbClient.from("kova_emojis").select("*").order("sort_order", { ascending: true }); if (!r.error && Array.isArray(r.data) && r.data.length) { emojisData = r.data; anyOk = true; } } catch (_) {}
+      try { const r = await sbClient.from("kova_stickers").select("*").order("sort_order", { ascending: true }); if (!r.error && Array.isArray(r.data) && r.data.length) { stickersData = r.data; anyOk = true; } } catch (_) {}
       if (!anyOk) return null;
-
       const byCat = new Map();
-      emojisData.forEach(e => {
-        const cid = e.category_id ?? e.cat_id ?? "freq";
-        const em = e.emoji ?? e.char ?? e.value;
-        if (!em) return;
-        if (!byCat.has(cid)) byCat.set(cid, []);
-        byCat.get(cid).push(em);
-      });
-
-      let cats = [];
-      if (catsData.length) {
-        cats = catsData
-          .filter(c => c.id !== "stickers")
-          .map(c => ({ id: c.id, name: c.name || c.label || String(c.id), items: byCat.get(c.id) || [] }))
-          .filter(c => c.items.length);
-      }
-      if (!cats.length && byCat.size) {
-        cats = [...byCat.entries()].map(([id, items], i) => ({ id, name: `Cat ${i + 1}`, items }));
-      }
+      emojisData.forEach(e => { const cid = e.category_id ?? e.cat_id ?? "freq", em = e.emoji ?? e.char ?? e.value; if (!em) return; if (!byCat.has(cid)) byCat.set(cid, []); byCat.get(cid).push(em); });
+      let cats = catsData.filter(c => c.id !== "stickers").map(c => ({ id: c.id, name: c.name || c.label || String(c.id), items: byCat.get(c.id) || [] })).filter(c => c.items.length);
+      if (!cats.length && byCat.size) cats = [...byCat.entries()].map(([id, items], i) => ({ id, name: `Cat ${i + 1}`, items }));
       if (!cats.length) cats = FALLBACK_EMOJI_CATS;
-
-      const stickers = stickersData.length
-        ? stickersData.map(s => ({ art: s.art || s.emoji || "✨", cap: s.cap || s.name || "" })).filter(s => s.art)
-        : FALLBACK_STICKERS;
-
+      const stickers = stickersData.length ? stickersData.map(s => ({ art: s.art || s.emoji || "✨", cap: s.cap || s.name || "" })).filter(s => s.art) : FALLBACK_STICKERS;
       return { cats, stickers };
     }
     async function loadEmojisIntoMemory() {
-      const c = loadEmojiCache();
-      if (c) { EMOJI_CATS = c.cats; STICKERS = c.stickers; return "cache"; }
-      const db = await fetchEmojisFromDb();
-      if (db) { EMOJI_CATS = db.cats; STICKERS = db.stickers; saveEmojiCache(db.cats, db.stickers); return "db"; }
-      EMOJI_CATS = FALLBACK_EMOJI_CATS;
-      STICKERS = FALLBACK_STICKERS;
-      return "fallback";
+      const c = loadEmojiCache(); if (c) { EMOJI_CATS = c.cats; STICKERS = c.stickers; return "cache"; }
+      const db = await fetchEmojisFromDb(); if (db) { EMOJI_CATS = db.cats; STICKERS = db.stickers; saveEmojiCache(db.cats, db.stickers); return "db"; }
+      EMOJI_CATS = FALLBACK_EMOJI_CATS; STICKERS = FALLBACK_STICKERS; return "fallback";
     }
     async function refreshEmojisFromDb() {
-      localStorage.removeItem(EMOJI_CACHE_KEY);
-      localStorage.removeItem(GAMES_CACHE_KEY);
-      await loadGameUrls(true);
+      localStorage.removeItem(EMOJI_CACHE_KEY); localStorage.removeItem(GAMES_CACHE_KEY); await loadGameUrls(true);
       const db = await fetchEmojisFromDb();
-      if (db) {
-        EMOJI_CATS = db.cats; STICKERS = db.stickers;
-        saveEmojiCache(db.cats, db.stickers);
-        renderEmojiDrawer();
-        toast("Emojis y juegos recargados");
-        return true;
-      }
-      EMOJI_CATS = FALLBACK_EMOJI_CATS;
-      STICKERS = FALLBACK_STICKERS;
-      renderEmojiDrawer();
-      toast("Usando respaldo local (revisa RLS/tablas)");
-      return false;
+      if (db) { EMOJI_CATS = db.cats; STICKERS = db.stickers; saveEmojiCache(db.cats, db.stickers); renderEmojiDrawer(); toast("Emojis y juegos recargados"); return true; }
+      EMOJI_CATS = FALLBACK_EMOJI_CATS; STICKERS = FALLBACK_STICKERS; renderEmojiDrawer(); toast("Usando respaldo local"); return false;
     }
 
     async function exitAndReset() {
-      $("exitModal").classList.remove("open");
-      closeAllPopups();
+      $("exitModal").classList.remove("open"); closeAllPopups();
       pipOpen = false; pipMinimized = false; pipFullscreen = false; currentGameUrl = ""; $("inchatGameFrame").src = "about:blank"; syncPipState();
       if (liveCamStream) { liveCamStream.getTracks().forEach(t => t.stop()); liveCamStream = null; $("liveCamModal").classList.remove("open"); }
       if (recStream) { try { recStream.getTracks().forEach(t => t.stop()); } catch (_) {} recStream = null; }
@@ -1197,9 +1039,7 @@
         let body = "", extra = "";
         const inv = parseGameInvite(m.text), res = parseGameResult(m.text);
         if (inv) {
-          const gid = inv.gameId || "cuanto-sabes";
-          const gObj = getGameById(gid);
-          const accepted = inv.status === "accepted", urlAttr = esc(inv.boardUrl || inv.url || gObj?.boardUrl || "");
+          const gid = inv.gameId || "cuanto-sabes", gObj = getGameById(gid), accepted = inv.status === "accepted", urlAttr = esc(inv.boardUrl || inv.url || gObj?.boardUrl || "");
           body = `<div class="game-invite-card"><div class="game-invite-title">${esc(inv.icon || gObj?.icon || "🎮")} ${esc(inv.gameName || gObj?.name || gid)}</div><div class="game-invite-sub">${accepted ? "Partida aceptada" : "Solicitud para jugar en sala"}</div><div class="game-invite-actions">${!accepted ? `<button type="button" class="game-invite-btn accept" data-accept-game="${m.id}" data-gid="${esc(gid)}" data-gurl="${urlAttr}">Aceptar</button>` : ""}<button type="button" class="game-invite-btn open-board" data-open-board="${m.id}" data-gid="${esc(gid)}" data-gurl="${urlAttr}">Abrir PiP</button></div></div><div class="text-flow">${meta}</div>`;
         } else if (res) {
           body = `<div class="game-result-card"><div class="game-result-title">🏆 ${esc(res.gameName || "Juego")}</div><div class="game-result-winner">Ganó ${esc(res.winnerName || "—")}</div><div class="game-result-score"><span><strong>${esc(res.playerAName || "A")}</strong> ${res.scoreA ?? 0}</span><span><strong>${esc(res.playerBName || "B")}</strong> ${res.scoreB ?? 0}</span></div></div><div class="text-flow">${meta}</div>`;
@@ -1241,8 +1081,7 @@
       box.querySelectorAll("[data-accept-game]").forEach(btn => btn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const msgId = btn.dataset.acceptGame, gid = btn.dataset.gid, gurl = btn.dataset.gurl;
-        const m = messages.find(x => x.id === msgId);
-        const gObj = getGameById(gid);
+        const m = messages.find(x => x.id === msgId), gObj = getGameById(gid);
         const inv = parseGameInvite(m?.text || "") || { type: "game_invite", gameId: gid, gameName: gObj?.name || gid };
         inv.status = "accepted";
         if (m && sbClient) { m.text = JSON.stringify(inv); try { await sbClient.from("kova_messages").update({ text: m.text }).eq("id", m.id); } catch (_) {} }
@@ -1257,24 +1096,9 @@
       box.querySelectorAll(".msg-row").forEach(row => {
         const msg = messages.find(x => x.id === row.dataset.mid); if (!msg) return;
         let sx = 0, sy = 0, timer = null, longPress = false, swiped = false;
-        row.addEventListener("pointerdown", (e) => {
-          if (e.target.closest("button,video,audio,input,[data-reveal],[data-zoom]")) return;
-          sx = e.clientX; sy = e.clientY; longPress = false; swiped = false;
-          clearTimeout(timer);
-          timer = setTimeout(() => { longPress = true; openMsgActionsModal(msg); }, LONG_PRESS_MS);
-        });
-        row.addEventListener("pointermove", (e) => {
-          const dx = e.clientX - sx, dy = e.clientY - sy;
-          if (Math.abs(dx) > LONG_PRESS_MOVE_PX || Math.abs(dy) > LONG_PRESS_MOVE_PX) clearTimeout(timer);
-          if (dx > 22 && Math.abs(dy) < 36) { row.style.transform = `translateX(${Math.min(84, dx * 0.55)}px)`; row.classList.toggle("reply-ready", dx >= 52); if (dx >= 52) swiped = true; }
-        });
-        row.addEventListener("pointerup", (e) => {
-          clearTimeout(timer);
-          const dx = e.clientX - sx, dy = e.clientY - sy;
-          row.style.transform = ""; row.classList.remove("reply-ready");
-          if (longPress || e.target.closest("button,video,audio,input,[data-reveal],[data-zoom]")) return;
-          if (swiped || (dx >= 52 && Math.abs(dy) < 40)) { replyTarget = { author: msg.from === "out" ? "Tú" : (room?.admin_display_name || "Admin"), text: msg.text || `[${msg.kind}]` }; $("replyAuthor").textContent = "Respondiendo a " + replyTarget.author; $("replyText").textContent = replyTarget.text; $("replyBanner").classList.add("open"); }
-        });
+        row.addEventListener("pointerdown", (e) => { if (e.target.closest("button,video,audio,input,[data-reveal],[data-zoom]")) return; sx = e.clientX; sy = e.clientY; longPress = false; swiped = false; clearTimeout(timer); timer = setTimeout(() => { longPress = true; openMsgActionsModal(msg); }, LONG_PRESS_MS); });
+        row.addEventListener("pointermove", (e) => { const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > LONG_PRESS_MOVE_PX || Math.abs(dy) > LONG_PRESS_MOVE_PX) clearTimeout(timer); if (dx > 22 && Math.abs(dy) < 36) { row.style.transform = `translateX(${Math.min(84, dx * 0.55)}px)`; row.classList.toggle("reply-ready", dx >= 52); if (dx >= 52) swiped = true; } });
+        row.addEventListener("pointerup", (e) => { clearTimeout(timer); const dx = e.clientX - sx, dy = e.clientY - sy; row.style.transform = ""; row.classList.remove("reply-ready"); if (longPress || e.target.closest("button,video,audio,input,[data-reveal],[data-zoom]")) return; if (swiped || (dx >= 52 && Math.abs(dy) < 40)) { replyTarget = { author: msg.from === "out" ? "Tú" : (room?.admin_display_name || "Admin"), text: msg.text || `[${msg.kind}]` }; $("replyAuthor").textContent = "Respondiendo a " + replyTarget.author; $("replyText").textContent = replyTarget.text; $("replyBanner").classList.add("open"); } });
         row.addEventListener("pointercancel", () => { clearTimeout(timer); row.style.transform = ""; row.classList.remove("reply-ready"); });
       });
     }
@@ -1348,6 +1172,7 @@
     $("loginSaveBtn").addEventListener("click", async () => {
       const username = $("loginUser").value.trim().toLowerCase(), pass = $("loginPass").value.trim(); $("loginErr").textContent = "";
       if (!username || !pass) { $("loginErr").textContent = "Ingresa usuario y contraseña."; return; }
+      if (isDecoyCreds(username, pass)) { activateDecoyScreen(true); return; }
       if (!sbClient) initSb();
       const { data, error } = await sbClient.rpc("kova_login_client_room", { p_username: username, p_pass: pass });
       const row = Array.isArray(data) ? data[0] : data;
@@ -1363,6 +1188,7 @@
       toast("Conectado a tu línea privada");
     });
     $("loginPass").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("loginSaveBtn").click(); } });
+    $("decoyBackBtn").addEventListener("click", exitDecoyScreen);
 
     async function submitComposer() {
       const text = $("msgInput").value.trim();
@@ -1460,12 +1286,14 @@
       }
     });
 
+    if (sessionStorage.getItem(DECOY_SESSION_KEY) === "1") {
+      activateDecoyScreen(false);
+    }
     initSb(); loadThemeFromStorage(); applyTheme();
-    loadGameUrls(false);
-    subscribeGamesCatalog();
+    loadGameUrls(false); subscribeGamesCatalog();
     loadEmojisIntoMemory().then(() => renderEmojiDrawer());
     session = loadSession();
-    if (session) {
+    if (session && sessionStorage.getItem(DECOY_SESSION_KEY) !== "1") {
       $("loginModal").classList.remove("open"); $("roomSub").textContent = `@${session.username} · Conectando...`;
       sbClient?.rpc("kova_ping_client_presence", { p_room_id: session.roomId, p_online: true });
       presenceTimer = setInterval(() => sbClient?.rpc("kova_ping_client_presence", { p_room_id: session.roomId, p_online: true }), 30000);
