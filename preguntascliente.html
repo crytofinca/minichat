@@ -19,94 +19,76 @@
       --ok: #22c55e;
       --bad: #f15c6d;
       --amber: #f5b942;
-      --violet: #a78bfa;
-      --cyan: #38bdf8;
-      --radius: 16px;
+      --radius: 10px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow-x: hidden;
+      overflow-x: hidden; font-size: 12.5px;
     }
     .wrap {
-      max-width: 560px; margin: 0 auto; padding: 12px 12px 24px;
-      display: flex; flex-direction: column; gap: 12px;
+      width: 100%; max-width: 560px; margin: 0 auto;
+      padding: 6px 8px 10px; display: flex; flex-direction: column; gap: 6px;
       min-height: 100dvh;
     }
 
-    /* ---------- HEADER ---------- */
+    /* ---------- HEADER COMPACTO ---------- */
     .top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; background: var(--surface);
       border: 1px solid var(--border); border-radius: var(--radius);
-      animation: fadeUp 0.4s ease both;
     }
-    .top-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .top-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .top-icon {
-      width: 36px; height: 36px; border-radius: 12px;
+      width: 22px; height: 22px; border-radius: 7px;
       background: linear-gradient(135deg, var(--accent), var(--rose));
-      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 11px; flex-shrink: 0;
     }
-    .top-title h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-title p { margin: 1px 0 0; font-size: 11.5px; color: var(--muted); }
+    .top-title h1 { margin: 0; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-title p { display: none; }
     .meta-pill {
-      font-size: 11px; font-weight: 700; color: var(--accent);
-      background: rgba(0,196,154,0.14); padding: 5px 11px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; color: var(--accent);
+      background: rgba(0,196,154,0.14); padding: 2px 7px; border-radius: 999px;
       white-space: nowrap; flex-shrink: 0;
     }
 
-    /* ---------- SCOREBOARD ---------- */
+    /* ---------- MARCADOR MINI ---------- */
     .scoreboard {
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
-      padding: 13px; background: var(--surface);
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 5px;
+      padding: 4px 7px; background: var(--surface);
       border: 1px solid var(--border); border-radius: var(--radius);
-      animation: fadeUp 0.45s ease both;
     }
     .player {
-      background: var(--surface-2); border-radius: 13px; padding: 11px 8px;
-      text-align: center; border: 2px solid transparent;
-      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      background: var(--surface-2); border-radius: 7px; padding: 3px 7px;
+      border: 1.5px solid transparent; min-width: 0;
     }
-    .player.turn {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(0,196,154,0.12);
-      animation: turnPulse 1.8s ease-in-out infinite;
-    }
-    .player.winner {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 4px rgba(245,185,66,0.16);
-    }
+    .player.turn { border-color: var(--accent); }
+    .player.winner { border-color: var(--amber); }
     .player-name {
-      font-size: 11.5px; color: var(--muted); font-weight: 700;
+      font-size: 10.5px; color: var(--muted); font-weight: 700;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .player-pts {
-      font-size: 26px; font-weight: 900; color: var(--accent);
-      line-height: 1.1; font-variant-numeric: tabular-nums;
-      transition: transform 0.25s ease;
+      font-size: 13px; font-weight: 900; color: var(--accent);
+      font-variant-numeric: tabular-nums; flex-shrink: 0;
     }
-    .player-pts.bump { animation: bump 0.5s ease; }
     .player-pts.zero { color: var(--muted); }
-    .vs {
-      font-size: 11px; font-weight: 800; color: var(--muted);
-      background: var(--surface-2); padding: 6px 9px; border-radius: 10px;
-      letter-spacing: 0.5px;
-    }
+    .player-pts.bump { animation: bump 0.4s ease; }
+    .vs { font-size: 9px; font-weight: 800; color: var(--muted); }
 
-    /* ---------- STAGE ---------- */
+    /* ---------- STAGE COMPACTO ---------- */
     .stage {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px;
-      display: flex; flex-direction: column; gap: 12px;
-      animation: fadeUp 0.5s ease both;
-      min-height: 280px;
+      border-radius: var(--radius); padding: 8px;
+      display: flex; flex-direction: column; gap: 7px;
+      flex: 1; min-height: 0;
     }
-    .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .lvl-badge {
-      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-      padding: 4px 10px; border-radius: 999px;
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 2px 7px; border-radius: 999px;
     }
     .lvl-normal { background: rgba(83,189,235,0.16); color: #7ad7ff; }
     .lvl-picante { background: rgba(245,185,66,0.18); color: #ffd166; }
@@ -114,35 +96,23 @@
     .lvl-loca { background: rgba(167,139,250,0.18); color: #c4b5fd; }
     .lvl-profunda { background: rgba(56,189,248,0.18); color: #7dd3fc; }
 
-    .prompt {
-      font-size: 17px; font-weight: 700; line-height: 1.42;
-      animation: fadeUp 0.35s ease both;
-    }
-    .prompt .nom {
-      color: var(--rose); font-weight: 800;
-    }
-    .hint { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .prompt { font-size: 13px; font-weight: 700; line-height: 1.32; }
+    .hint { font-size: 10.5px; color: var(--muted); line-height: 1.25; }
     .hint strong { color: var(--text); }
 
-    .opts { display: flex; flex-direction: column; gap: 8px; }
+    .opts { display: flex; flex-direction: column; gap: 5px; }
     .opt {
-      width: 100%; text-align: left; border: 1.5px solid var(--border);
-      background: var(--surface-2); color: var(--text); padding: 13px 14px;
-      border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
-      display: flex; align-items: center; gap: 10px;
-      transition: all 0.18s ease; position: relative;
-      animation: fadeUp 0.35s ease both;
+      width: 100%; text-align: left; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 7px 9px;
+      border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 7px; line-height: 1.25;
     }
     .opt .dot {
-      width: 20px; height: 20px; border-radius: 50%;
-      border: 2px solid var(--muted); flex-shrink: 0;
+      width: 13px; height: 13px; border-radius: 50%;
+      border: 1.5px solid var(--muted); flex-shrink: 0;
       display: grid; place-items: center;
-      transition: all 0.18s ease;
     }
-    .opt .dot::after {
-      content: ""; width: 8px; height: 8px; border-radius: 50%;
-      background: transparent; transition: all 0.18s ease;
-    }
+    .opt .dot::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: transparent; }
     .opt.selected { border-color: var(--accent); background: rgba(0,196,154,0.14); }
     .opt.selected .dot { border-color: var(--accent); }
     .opt.selected .dot::after { background: var(--accent); }
@@ -152,96 +122,57 @@
     .opt.miss { border-color: var(--bad); background: rgba(241,92,109,0.14); }
     .opt.miss .dot { border-color: var(--bad); }
     .opt.miss .dot::after { background: var(--bad); }
-    .opt:disabled { cursor: default; opacity: 0.72; }
+    .opt:disabled { cursor: default; opacity: 0.78; }
     .opt .tag {
-      margin-left: auto; font-size: 10px; font-weight: 800;
-      padding: 3px 8px; border-radius: 999px; text-transform: uppercase;
-      letter-spacing: 0.4px; flex-shrink: 0;
+      margin-left: auto; font-size: 8.5px; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; text-transform: uppercase; flex-shrink: 0;
     }
     .opt .tag.real { background: rgba(34,197,94,0.18); color: #86efac; }
     .opt .tag.guess { background: rgba(245,185,66,0.18); color: #ffd166; }
     .opt .tag.miss { background: rgba(241,92,109,0.18); color: #fca5a5; }
 
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .btn {
       border: 0; background: var(--surface-2); color: var(--text);
-      padding: 11px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      transition: transform 0.1s ease, background 0.15s ease;
+      padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .btn:active { transform: scale(0.97); }
     .btn.primary { background: var(--accent); color: var(--accent-dark); }
     .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn.ghost { background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
-    .btn.block { width: 100%; }
-    .btn.pulse { animation: btnPulse 1.6s ease-in-out infinite; }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 3px 7px; font-size: 10px; }
+    .btn.block { width: 100%; margin-top: auto; }
 
-    /* ---------- BANNERS ---------- */
     .banner {
-      padding: 12px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
-      display: flex; align-items: center; gap: 9px;
-      animation: fadeUp 0.35s ease both;
+      padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
     }
-    .banner.info { background: rgba(0,196,154,0.12); color: #7fe6cf; }
     .banner.wait { background: rgba(245,185,66,0.12); color: #ffd166; }
     .banner.ok { background: rgba(34,197,94,0.16); color: #86efac; }
     .banner.bad { background: rgba(241,92,109,0.16); color: #fca5a5; }
-    .banner.win { background: linear-gradient(135deg, rgba(245,185,66,0.22), rgba(255,92,138,0.16)); color: #ffe08a; font-size: 15px; }
+    .banner.win { background: linear-gradient(135deg, rgba(245,185,66,0.22), rgba(255,92,138,0.16)); color: #ffe08a; font-size: 12px; }
 
-    /* ---------- LOADING / EMPTY ---------- */
     .empty {
       margin: auto; text-align: center; color: var(--muted);
-      font-size: 13px; padding: 26px 12px; display: flex; flex-direction: column;
-      align-items: center; gap: 10px;
+      font-size: 11.5px; padding: 14px 8px; display: flex; flex-direction: column;
+      align-items: center; gap: 7px;
     }
     .spinner {
-      width: 26px; height: 26px; border-radius: 50%;
-      border: 3px solid rgba(255,255,255,0.12); border-top-color: var(--accent);
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,0.12); border-top-color: var(--accent);
       animation: spin 0.8s linear infinite;
     }
 
-    /* ---------- CONFETI ---------- */
-    .confetti-layer {
-      position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden;
-    }
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
     .confetti {
-      position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px;
-      animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.3,0.7,0.4,1) var(--delay, 0s) forwards;
-      will-change: transform, opacity;
+      position: absolute; top: -16px; width: 7px; height: 11px; border-radius: 2px;
+      animation: confettiFall var(--dur, 2s) cubic-bezier(0.3,0.7,0.4,1) var(--delay, 0s) forwards;
     }
-
-    /* ---------- SHAKE ---------- */
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
-    .shake { animation: shake 0.42s ease; }
-
     @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes turnPulse {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(0,196,154,0.12); }
-      50% { box-shadow: 0 0 0 7px rgba(0,196,154,0.05); }
-    }
-    @keyframes bump {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.28); }
-      100% { transform: scale(1); }
-    }
-    @keyframes btnPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(0,196,154,0.4); }
-      50% { box-shadow: 0 0 0 7px rgba(0,196,154,0); }
-    }
+    @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
     @keyframes confettiFall {
-      0% { transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.7); opacity: 0; }
-      12% { opacity: 1; transform: translate3d(calc(var(--drift, 20px) * 0.3), 12vh, 0) rotate(calc(var(--rot, 200deg) * 0.25)) scale(1); }
-      100% { transform: translate3d(var(--drift, 20px), 108vh, 0) rotate(var(--rot, 200deg)) scale(0.9); opacity: 0; }
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translate3d(var(--drift, 16px), 108vh, 0) rotate(var(--rot, 240deg)); opacity: 0; }
     }
   </style>
 </head>
@@ -249,29 +180,29 @@
   <div class="wrap">
     <div class="top">
       <div class="top-title">
-        <div class="top-icon">🎯</div>
+        <div class="top-icon">♥️</div>
         <div>
           <h1>¿Cuánto sabes de mí?</h1>
-          <p id="subInfo">Kova · Parejas</p>
+          <p id="subInfo"></p>
         </div>
       </div>
-      <span class="meta-pill" id="metaInfo">Meta: 5 pts</span>
+      <span class="meta-pill" id="metaInfo">R1 · 5 pts</span>
     </div>
 
     <div class="scoreboard" id="scoreboard">
       <div class="player" id="boxA">
-        <div class="player-name" id="nameA">Jugador A</div>
-        <div class="player-pts zero" id="scoreA">0</div>
+        <span class="player-name" id="nameA">Jugador A</span>
+        <span class="player-pts zero" id="scoreA">0</span>
       </div>
       <div class="vs">VS</div>
       <div class="player" id="boxB">
-        <div class="player-name" id="nameB">Jugador B</div>
-        <div class="player-pts zero" id="scoreB">0</div>
+        <span class="player-name" id="nameB">Jugador B</span>
+        <span class="player-pts zero" id="scoreB">0</span>
       </div>
     </div>
 
     <div class="stage" id="stage">
-      <div class="empty"><div class="spinner"></div><div>Cargando partida...</div></div>
+      <div class="empty"><div class="spinner"></div><div>Cargando...</div></div>
     </div>
   </div>
 
@@ -303,8 +234,6 @@
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
-
-    function toastless() {}
 
     function getActorId() {
       if (actorId) { try { localStorage.setItem(ACTOR_KEY, actorId); } catch(_){} return actorId; }
@@ -339,7 +268,6 @@
       });
     }
 
-    /* ---------- NOMBRE DEL AUTOR PARA {nombre} ---------- */
     function authorNameFor(authorId) {
       if (!game) return "tu pareja";
       if (authorId === game.player_a_id) return game.player_a_name || "Admin";
@@ -368,7 +296,6 @@
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    /* ---------- CONTEXTO ---------- */
     async function loadContext() {
       if (!sb || !roomId) return;
       const [roomRes, cfgRes, qRes] = await Promise.all([
@@ -381,16 +308,11 @@
       questions = Array.isArray(qRes.data) ? qRes.data : [];
     }
 
-    /* ---------- JUEGO ACTIVO (IDEMPOTENTE) ---------- */
     async function ensureActiveGame() {
       const { data: existing } = await sb
         .from("kova_quiz_games")
-        .select("*")
-        .eq("room_id", roomId)
-        .eq("status", "active")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .select("*").eq("room_id", roomId).eq("status", "active")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
 
       if (existing) {
         game = existing;
@@ -401,21 +323,13 @@
         const { data: created, error } = await sb
           .from("kova_quiz_games")
           .insert({
-            room_id: roomId,
-            status: "active",
-            target_score: cfg.target_score || 5,
-            player_a_id: myId,
-            player_a_name: nameA,
-            player_b_name: nameB,
-            turn_author_id: myId
+            room_id: roomId, status: "active", target_score: cfg.target_score || 5,
+            player_a_id: myId, player_a_name: nameA, player_b_name: nameB, turn_author_id: myId
           })
-          .select()
-          .single();
+          .select().single();
         if (error) {
-          // race: otro jugador creó la partida justo antes
           const { data: retry } = await sb
-            .from("kova_quiz_games").select("*")
-            .eq("room_id", roomId).eq("status","active")
+            .from("kova_quiz_games").select("*").eq("room_id", roomId).eq("status","active")
             .order("created_at", { ascending: false }).limit(1).maybeSingle();
           if (retry) game = retry;
           else throw error;
@@ -424,38 +338,28 @@
         }
       }
 
-      // vincular player_b si entra el segundo
       const myId = getActorId();
       if (myId !== game.player_a_id && !game.player_b_id) {
         const { data: updated } = await sb
           .from("kova_quiz_games")
           .update({ player_b_id: myId, updated_at: new Date().toISOString() })
-          .eq("id", game.id)
-          .select()
-          .single();
+          .eq("id", game.id).select().single();
         if (updated) game = updated;
       }
 
       await loadLatestRound();
-      if (!round && game.status === "active") {
-        await rpcNextRound();
-      }
+      if (!round && game.status === "active") await rpcNextRound();
     }
 
     async function loadLatestRound() {
       if (!game) { round = null; return; }
       const { data } = await sb
-        .from("kova_quiz_rounds")
-        .select("*")
-        .eq("game_id", game.id)
-        .order("round_number", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .from("kova_quiz_rounds").select("*").eq("game_id", game.id)
+        .order("round_number", { ascending: false }).limit(1).maybeSingle();
       round = data || null;
       selectedIdx = null;
     }
 
-    /* ---------- SIGUIENTE RONDA (RPC ATÓMICA) ---------- */
     async function rpcNextRound() {
       if (!game || busy) return;
       busy = true;
@@ -464,9 +368,8 @@
         if (error) throw error;
         if (data) { round = data; selectedIdx = null; }
         render();
-      } catch (e) {
-        console.error("rpcNextRound", e);
-      } finally { busy = false; }
+      } catch (e) { console.error("rpcNextRound", e); }
+      finally { busy = false; }
     }
 
     async function rerollQuestion() {
@@ -483,14 +386,11 @@
             prompt_snapshot: formatPrompt(q.prompt, round.author_id),
             options: q.options || []
           })
-          .eq("id", round.id)
-          .select()
-          .single();
+          .eq("id", round.id).select().single();
         if (data) { round = data; selectedIdx = null; render(); }
       } finally { busy = false; }
     }
 
-    /* ---------- ACCIONES ---------- */
     async function submitAuthorChoice() {
       if (!round || selectedIdx === null || busy) return;
       if (getActorId() !== round.author_id) return;
@@ -499,12 +399,9 @@
         const { data, error } = await sb
           .from("kova_quiz_rounds")
           .update({ author_choice_idx: selectedIdx, status: "waiting_guess" })
-          .eq("id", round.id)
-          .select()
-          .single();
+          .eq("id", round.id).select().single();
         if (error) throw error;
-        round = data;
-        selectedIdx = null;
+        round = data; selectedIdx = null;
         notifyParent("TURN_ANSWERED", { roundId: round.id });
         render();
       } finally { busy = false; }
@@ -518,145 +415,97 @@
         const isHit = selectedIdx === round.author_choice_idx;
         const { data: rData, error } = await sb
           .from("kova_quiz_rounds")
-          .update({
-            guess_choice_idx: selectedIdx,
-            is_hit: isHit,
-            status: "answered",
-            answered_at: new Date().toISOString()
-          })
-          .eq("id", round.id)
-          .select()
-          .single();
+          .update({ guess_choice_idx: selectedIdx, is_hit: isHit, status: "answered", answered_at: new Date().toISOString() })
+          .eq("id", round.id).select().single();
         if (error) throw error;
         round = rData;
 
-        // punto al adivino que acertó
-        let scoreA = game.score_a || 0;
-        let scoreB = game.score_b || 0;
+        let scoreA = game.score_a || 0, scoreB = game.score_b || 0;
         if (isHit) {
           if (getActorId() === game.player_a_id) scoreA += 1;
           else if (getActorId() === game.player_b_id) scoreB += 1;
-          else {
-            // fallback: si el adivino es el author, no debería pasar
-            scoreB += 1;
-          }
+          else scoreB += 1;
         }
 
         const finished = scoreA >= game.target_score || scoreB >= game.target_score;
-        let winnerId = null;
-        if (finished) winnerId = scoreA >= scoreB ? game.player_a_id : game.player_b_id;
-
-        // siguiente turno: alterna entre A y B
-        const nextAuthor = (game.player_b_id && game.turn_author_id === game.player_a_id)
-          ? game.player_b_id
-          : game.player_a_id;
+        const winnerId = finished ? (scoreA >= scoreB ? game.player_a_id : game.player_b_id) : null;
+        const nextAuthor = (game.player_b_id && game.turn_author_id === game.player_a_id) ? game.player_b_id : game.player_a_id;
 
         const { data: gData } = await sb
           .from("kova_quiz_games")
           .update({
-            score_a: scoreA,
-            score_b: scoreB,
+            score_a: scoreA, score_b: scoreB,
             status: finished ? "finished" : "active",
-            winner_id: winnerId,
-            turn_author_id: nextAuthor,
+            winner_id: winnerId, turn_author_id: nextAuthor,
             updated_at: new Date().toISOString()
           })
-          .eq("id", game.id)
-          .select()
-          .single();
+          .eq("id", game.id).select().single();
         if (gData) game = gData;
 
         if (isHit) triggerConfetti();
-        if (finished) {
-          await publishGameResult();
-          notifyParent("GAME_FINISHED", { winnerId, scoreA, scoreB });
-        } else {
-          notifyParent("ROUND_ANSWERED", { isHit, scoreA, scoreB });
-        }
+        if (finished) { await publishGameResult(); notifyParent("GAME_FINISHED", { winnerId, scoreA, scoreB }); }
+        else notifyParent("ROUND_ANSWERED", { isHit, scoreA, scoreB });
         render();
       } finally { busy = false; }
     }
 
-    /* ---------- PUBLICAR RESULTADO EN EL CHAT ---------- */
     async function publishGameResult() {
-      if (!game || !roomId) return;
-      // evitar duplicado
-      if (game.chat_summary_msg_id) return;
-      const winnerName = game.winner_id === game.player_a_id
-        ? game.player_a_name : game.player_b_name;
+      if (!game || !roomId || game.chat_summary_msg_id) return;
+      const winnerName = game.winner_id === game.player_a_id ? game.player_a_name : game.player_b_name;
       const summary = {
-        type: "game_result",
-        gameId: game.id,
-        gameName: "Cuánto sabes de mí",
-        winnerId: game.winner_id,
-        winnerName,
-        scoreA: game.score_a || 0,
-        scoreB: game.score_b || 0,
-        playerAName: game.player_a_name || "Admin",
-        playerBName: game.player_b_name || "Pareja"
+        type: "game_result", gameId: game.id, gameName: "Cuánto sabes de mí",
+        winnerId: game.winner_id, winnerName,
+        scoreA: game.score_a || 0, scoreB: game.score_b || 0,
+        playerAName: game.player_a_name || "Admin", playerBName: game.player_b_name || "Pareja"
       };
       const { data: inserted, error } = await sb
         .from("kova_messages")
-        .insert({
-          room_id: roomId,
-          sender_id: getActorId(),
-          kind: "text",
-          text: JSON.stringify(summary),
-          reactions: []
-        })
-        .select()
-        .single();
+        .insert({ room_id: roomId, sender_id: getActorId(), kind: "text", text: JSON.stringify(summary), reactions: [] })
+        .select().single();
       if (error || !inserted) return;
-      await sb
-        .from("kova_quiz_games")
-        .update({ chat_summary_msg_id: inserted.id })
-        .eq("id", game.id);
-      if (game) game.chat_summary_msg_id = inserted.id;
+      await sb.from("kova_quiz_games").update({ chat_summary_msg_id: inserted.id }).eq("id", game.id);
+      game.chat_summary_msg_id = inserted.id;
     }
 
-    /* ---------- CONFETI ---------- */
     function triggerConfetti() {
       const layer = $("confettiLayer");
       if (!layer) return;
       const colors = ["#00c49a","#ff5c8a","#f5b942","#a78bfa","#38bdf8","#22c55e"];
       const frag = document.createDocumentFragment();
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 28; i++) {
         const c = document.createElement("span");
         c.className = "confetti";
         c.style.left = Math.random() * 100 + "%";
         c.style.background = colors[Math.floor(Math.random() * colors.length)];
-        c.style.setProperty("--dur", (1.8 + Math.random() * 1.2).toFixed(2) + "s");
-        c.style.setProperty("--delay", (Math.random() * 0.25).toFixed(2) + "s");
-        c.style.setProperty("--drift", Math.round((Math.random() - 0.5) * 160) + "px");
-        c.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 540) + "deg");
+        c.style.setProperty("--dur", (1.6 + Math.random() * 1).toFixed(2) + "s");
+        c.style.setProperty("--delay", (Math.random() * 0.2).toFixed(2) + "s");
+        c.style.setProperty("--drift", Math.round((Math.random() - 0.5) * 120) + "px");
+        c.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 420) + "deg");
         frag.appendChild(c);
-        setTimeout(() => c.remove(), 3400);
+        setTimeout(() => c.remove(), 2900);
       }
       layer.appendChild(frag);
       clearTimeout(confettiTimeout);
-      confettiTimeout = setTimeout(() => { layer.innerHTML = ""; }, 3600);
+      confettiTimeout = setTimeout(() => { layer.innerHTML = ""; }, 3000);
     }
 
-    /* ---------- RENDER ---------- */
     function render() {
       if (!game) {
-        $("stage").innerHTML = `<div class="empty"><div class="spinner"></div><div>Preparando partida...</div></div>`;
+        $("stage").innerHTML = `<div class="empty"><div class="spinner"></div><div>Preparando...</div></div>`;
         return;
       }
 
-      $("metaInfo").textContent = `Ronda ${round?.round_number || 1} · Meta: ${game.target_score} pts`;
-      $("subInfo").textContent = game.player_b_id ? "Pareja conectada" : "Esperando a tu pareja...";
+      $("metaInfo").textContent = `R${round?.round_number || 1} · ${game.target_score} pts`;
+      $("subInfo").textContent = game.player_b_id ? "Conectados" : "Esperando...";
 
       const sA = game.score_a || 0, sB = game.score_b || 0;
       $("nameA").textContent = game.player_a_name || "Admin";
       $("nameB").textContent = game.player_b_name || "Pareja";
       const elA = $("scoreA"), elB = $("scoreB");
-      elA.textContent = String(sA);
-      elB.textContent = String(sB);
-      elA.classList.toggle("zero", sA === 0);
-      elB.classList.toggle("zero", sB === 0);
-      if (sA > prevScores.a) { elA.classList.add("bump"); setTimeout(() => elA.classList.remove("bump"), 520); }
-      if (sB > prevScores.b) { elB.classList.add("bump"); setTimeout(() => elB.classList.remove("bump"), 520); }
+      elA.textContent = String(sA); elB.textContent = String(sB);
+      elA.classList.toggle("zero", sA === 0); elB.classList.toggle("zero", sB === 0);
+      if (sA > prevScores.a) { elA.classList.add("bump"); setTimeout(() => elA.classList.remove("bump"), 420); }
+      if (sB > prevScores.b) { elB.classList.add("bump"); setTimeout(() => elB.classList.remove("bump"), 420); }
       prevScores = { a: sA, b: sB };
 
       const turnA = game.turn_author_id === game.player_a_id;
@@ -670,11 +519,8 @@
       if (game.status === "finished") {
         const winnerName = game.winner_id === game.player_a_id ? game.player_a_name : game.player_b_name;
         stage.innerHTML = `
-          <div class="banner win">🏆 ¡Partida terminada! Ganó <strong>${esc(winnerName)}</strong></div>
-          <div class="row">
-            <span class="hint">Resultado: ${esc(game.player_a_name)} ${game.score_a} — ${game.score_b} ${esc(game.player_b_name)}</span>
-          </div>
-          <button class="btn primary block pulse" id="rematchBtn">🔄 Jugar revancha</button>
+          <div class="banner win">🏆 Ganó <strong>${esc(winnerName)}</strong> (${game.score_a}-${game.score_b})</div>
+          <button class="btn primary block" id="rematchBtn">🔄 Revancha</button>
         `;
         $("rematchBtn").onclick = rematch;
         return;
@@ -695,74 +541,57 @@
         stage.innerHTML = `
           <div class="stage-top">
             <span class="lvl-badge lvl-${esc(round.level)}">${esc(LEVEL_LABELS[round.level] || round.level)}</span>
-            ${isAuthor ? `<button class="btn ghost" id="rerollBtn">🎲 Otra encuesta</button>` : ""}
+            ${isAuthor ? `<button class="btn ghost" id="rerollBtn">🎲 Otra</button>` : ""}
           </div>
           <div class="prompt">${esc(round.prompt_snapshot)}</div>
-          <div class="hint">${isAuthor
-            ? `Responde con honestidad. <strong>${esc(guesserLabel)}</strong> intentará adivinar qué elegiste.`
-            : `Esperando a que <strong>${esc(authorLabel)}</strong> responda su encuesta...`}</div>
+          <div class="hint">${isAuthor ? `Tu turno · <strong>${esc(guesserLabel)}</strong> adivina.` : `Turno de <strong>${esc(authorLabel)}</strong>...`}</div>
           <div class="opts">
             ${opts.map((o, i) => `
-              <button class="opt ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${!isAuthor ? "disabled" : ""} style="animation-delay:${i * 0.05}s">
+              <button class="opt ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${!isAuthor ? "disabled" : ""}>
                 <span class="dot"></span><span>${esc(o)}</span>
               </button>`).join("")}
           </div>
-          ${isAuthor ? `<button class="btn primary block ${selectedIdx !== null ? "pulse" : ""}" id="confirmAuthorBtn" ${selectedIdx === null ? "disabled" : ""}>🔒 Guardar respuesta secreta</button>` : ""}
+          ${isAuthor ? `<button class="btn primary block" id="confirmAuthorBtn" ${selectedIdx === null ? "disabled" : ""}>🔒 Guardar</button>` : ""}
         `;
         $("rerollBtn")?.addEventListener("click", rerollQuestion);
-        stage.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => {
-          if (!isAuthor) return;
-          selectedIdx = Number(b.dataset.idx);
-          render();
-        });
+        stage.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => { if (isAuthor) { selectedIdx = Number(b.dataset.idx); render(); } });
         $("confirmAuthorBtn")?.addEventListener("click", submitAuthorChoice);
         return;
       }
 
       if (round.status === "waiting_guess") {
         stage.innerHTML = `
-          <div class="banner wait">🔒 Respuesta guardada. ¡A adivinar!</div>
+          <div class="banner wait">🔒 Adivina qué eligió <strong>${esc(authorLabel)}</strong></div>
           <div class="prompt">${esc(round.prompt_snapshot)}</div>
-          <div class="hint">${isAuthor
-            ? `Esperando a que <strong>${esc(guesserLabel)}</strong> adivine qué elegiste...`
-            : `¿Qué opción crees que eligió <strong>${esc(authorLabel)}</strong>?`}</div>
           <div class="opts">
             ${opts.map((o, i) => `
-              <button class="opt ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${isAuthor ? "disabled" : ""} style="animation-delay:${i * 0.05}s">
+              <button class="opt ${selectedIdx === i ? "selected" : ""}" data-idx="${i}" ${isAuthor ? "disabled" : ""}>
                 <span class="dot"></span><span>${esc(o)}</span>
               </button>`).join("")}
           </div>
-          ${!isAuthor ? `<button class="btn primary block ${selectedIdx !== null ? "pulse" : ""}" id="confirmGuessBtn" ${selectedIdx === null ? "disabled" : ""}>🎯 Enviar adivinanza</button>` : ""}
+          ${!isAuthor ? `<button class="btn primary block" id="confirmGuessBtn" ${selectedIdx === null ? "disabled" : ""}>🎯 Adivinar</button>` : ""}
         `;
-        stage.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => {
-          if (isAuthor) return;
-          selectedIdx = Number(b.dataset.idx);
-          render();
-        });
+        stage.querySelectorAll("[data-idx]").forEach(b => b.onclick = () => { if (!isAuthor) { selectedIdx = Number(b.dataset.idx); render(); } });
         $("confirmGuessBtn")?.addEventListener("click", submitGuessChoice);
         return;
       }
 
-      // answered
       const hit = !!round.is_hit;
       stage.innerHTML = `
-        <div class="banner ${hit ? "ok" : "bad"}">${hit ? "✅ ¡Acertó! +1 punto" : "❌ No adivinó esta vez"}</div>
+        <div class="banner ${hit ? "ok" : "bad"}">${hit ? "✅ ¡Acertó! +1" : "❌ Falló"}</div>
         <div class="prompt">${esc(round.prompt_snapshot)}</div>
         <div class="opts">
           ${opts.map((o, i) => {
-            let cls = "";
-            let tag = "";
+            let cls = "", tag = "";
             if (i === round.author_choice_idx) { cls = "hit"; tag = `<span class="tag real">Real</span>`; }
             if (i === round.guess_choice_idx) {
-              if (hit) { tag = `<span class="tag guess">Adivinó</span>`; }
-              else { cls = "miss"; tag = `<span class="tag miss">Adivinanza</span>`; }
+              if (hit) tag = `<span class="tag guess">Ok</span>`;
+              else { cls = "miss"; tag = `<span class="tag miss">No</span>`; }
             }
-            return `<button class="opt ${cls}" disabled style="animation-delay:${i * 0.05}s">
-              <span class="dot"></span><span>${esc(o)}</span>${tag}
-            </button>`;
+            return `<button class="opt ${cls}" disabled><span class="dot"></span><span>${esc(o)}</span>${tag}</button>`;
           }).join("")}
         </div>
-        <button class="btn primary block pulse" id="nextBtn">➡️ Siguiente ronda</button>
+        <button class="btn primary block" id="nextBtn">➡️ Siguiente</button>
       `;
       $("nextBtn").onclick = () => rpcNextRound();
     }
@@ -774,9 +603,7 @@
         const { data: gData } = await sb
           .from("kova_quiz_games")
           .update({ status: "active", score_a: 0, score_b: 0, winner_id: null, chat_summary_msg_id: null, updated_at: new Date().toISOString() })
-          .eq("id", game.id)
-          .select()
-          .single();
+          .eq("id", game.id).select().single();
         if (gData) game = gData;
         prevScores = { a: 0, b: 0 };
         await rpcNextRound();
@@ -784,7 +611,6 @@
       } finally { busy = false; }
     }
 
-    /* ---------- REALTIME ---------- */
     function subscribeRealtime() {
       if (!sb || !roomId) return;
       if (rtSub) sb.removeChannel(rtSub);
@@ -796,21 +622,15 @@
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "kova_quiz_rounds", filter: `room_id=eq.${roomId}` }, (p) => {
           const n = p.new;
-          if (!n || !game) return;
-          if (n.game_id !== game.id) return;
-          if (!round || n.round_number >= round.round_number) {
-            round = n;
-            selectedIdx = null;
-            render();
-          }
+          if (!n || !game || n.game_id !== game.id) return;
+          if (!round || n.round_number >= round.round_number) { round = n; selectedIdx = null; render(); }
         })
         .subscribe();
     }
 
-    /* ---------- BOOT ---------- */
     async function boot() {
       if (!roomId) {
-        $("stage").innerHTML = `<div class="empty"><div>Falta <code>roomId</code> en la URL o por postMessage.</div></div>`;
+        $("stage").innerHTML = `<div class="empty"><div>Falta <code>roomId</code>.</div></div>`;
         return;
       }
       initSb();
